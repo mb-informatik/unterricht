@@ -43,6 +43,11 @@ label{font-weight:700;display:block;margin:.8em 0 .3em}
 .hero .title{position:relative;padding-top:clamp(20px,4vw,48px)}
 .hero h1{color:#2b1d12;max-width:16ch}
 .hero .sub{color:#2b1d12;font-weight:700;max-width:46ch;background:rgba(255,255,255,.75);padding:8px 12px;border-radius:12px}
+.hero .scratch{display:inline-flex;align-items:center;gap:10px;min-height:56px;margin:0 0 14px;padding:10px 24px;border-radius:16px;background:#ffab19;color:#2b1d12;border:3px solid #2b1d12;box-shadow:0 5px 0 #2b1d12;font-weight:800;font-size:clamp(20px,2.4vw,26px);text-decoration:none}
+@media(min-width:900px){.hero .scratch{position:absolute;right:max(16px,4vw);top:clamp(20px,4vw,48px);margin:0}}
+@media(max-width:899px){.hero .title{padding-bottom:clamp(125px,18vw,160px)}}
+.hero .scratch:hover{background:#ffc043}
+.hero .scratch:focus-visible{outline:4px solid #fff;outline-offset:3px}
 @media (prefers-reduced-motion:reduce){.l2,.l3{animation:none}}
 
 /* Nav */
@@ -249,6 +254,7 @@ td,th{border-bottom:1px solid var(--line);padding:8px;text-align:left;vertical-a
   <img class="horse" id="heroHorse" src="img/pferd_laufen_01.webp" alt="Galoppierendes Cartoon-Pferd">
   <div class="wrap title">
     <h1>Mein Jump & Run in Scratch</h1>
+    <a class="scratch" href="https://scratch.mit.edu/projects/editor/" target="_blank" rel="noopener">Scratch öffnen <span aria-hidden="true">↗</span></a>
     <p class="sub">Dein Arbeitsheft: In 5 Meilensteinen baust du ein eigenes Spiel. Ein Pferd galoppiert durch die Welt, sammelt Orden und springt über Dynamit.</p>
   </div>
 </header>
@@ -291,7 +297,7 @@ td,th{border-bottom:1px solid var(--line);padding:8px;text-align:left;vertical-a
     <div class="wrap grid2">
       <div>
         <h2>Bevor es losgeht</h2>
-        <p><b>1.</b> Öffne <a href="https://scratch.mit.edu/projects/editor/">Scratch</a>. Kein Konto nötig.</p>
+        <p><b>1.</b> Öffne <a href="https://scratch.mit.edu/projects/editor/" target="_blank" rel="noopener">Scratch</a>. Kein Konto nötig.</p>
         <p><b>2.</b> Die Bilder lädst du direkt in den Schritten herunter.</p>
         <div class="note warn"><b>3. Speichern!</b> Scratch speichert nicht von selbst.<br>Am Ende der Stunde: <span class="kbd">Datei</span> → <span class="kbd">Auf deinem Computer speichern</span>.<br>Nächste Stunde: <span class="kbd">Datei</span> → <span class="kbd">Von deinem Computer hochladen</span>.</div>
       </div>
