@@ -1,0 +1,1105 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jump & Run Heft</title>
+<meta name="claude:search" content="Interaktives Arbeitsheft auf Deutsch, das Schülerinnen und Schüler Schritt für Schritt durch ein Jump-and-Run-Spiel in Scratch führt: Pferd animieren, scrollende Welt, Punkte und Leben, Sammelobjekte und Dynamit, eigene Level. Mit Hilfestufen, Scratch-Blöcken, Verstehensfragen, Fehlerhilfe, Kreativ-Werkstatt für eigene Figuren, Welten und Gegner, Abgabe-Codes und einer Klassenübersicht für die Lehrkraft. Bunte Cartoon-Weide mit galoppierendem Pferd.">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f2133);--ink:light-dark(#2b1d12,#f3ece4);--soft:light-dark(#6b5a4b,#b9c6d3);
+--sky:light-dark(#9fdcf7,#1b3a5c);--grass:light-dark(#5aa83a,#3f7d2a);--grass2:light-dark(#e6f4dc,#183326);
+--red:#d8432f;--sun:#ffcf33;--panel:light-dark(#f4f9ff,#16304a);--line:light-dark(#d6e3ee,#2a4766);--code:light-dark(#f2f2f2,#22384f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Baloo 2","Arial Rounded MT Bold","Trebuchet MS",system-ui,sans-serif;line-height:1.05;margin:0 0 .4em}
+h1{font-size:clamp(34px,5vw,52px);font-weight:800}
+h2{font-size:clamp(28px,3.6vw,40px);font-weight:800}
+h3{font-size:22px;font-weight:800;line-height:1.2}
+p{margin:.4em 0 .8em;max-width:70ch}
+a{color:light-dark(#1d6fb8,#8ccaff)}
+img{max-width:100%}
+.wrap{max-width:1240px;margin:0 auto;padding-inline:max(16px,4vw)}
+button,.btn{font:700 16px Nunito,sans-serif;min-height:44px;padding:8px 16px;border-radius:12px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+button.go{background:var(--grass);border-color:var(--grass);color:#fff}
+button.red{background:var(--red);border-color:var(--red);color:#fff}
+button[disabled]{opacity:.4;cursor:not-allowed}
+input,textarea,select{font:16px Nunito,sans-serif;padding:10px 12px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+textarea{min-height:84px;resize:vertical}
+label{font-weight:700;display:block;margin:.8em 0 .3em}
+
+/* Hero */
+.hero{position:relative;background:var(--sky);overflow:hidden;min-height:clamp(300px,44vw,440px)}
+.layer{position:absolute;inset:0;background-repeat:repeat-x;background-size:auto 100%;background-position:0 100%}
+.l1{background-image:url(img/weide_himmel.webp);background-size:cover}
+.l2{background-image:url(img/weide_huegel.webp);animation:scr 40s linear infinite}
+.l3{background-image:url(img/weide_vorne.webp);animation:scr 14s linear infinite}
+@keyframes scr{to{background-position:calc(-1 * var(--w,960px)) 100%}}
+.hero .horse{position:absolute;left:clamp(14px,22vw,280px);bottom:7%;width:clamp(120px,19vw,210px)}
+.hero .dyn{position:absolute;right:16%;bottom:9%;width:clamp(60px,8vw,96px)}
+.hero .title{position:relative;padding-top:clamp(20px,4vw,48px)}
+.hero h1{color:#2b1d12;max-width:16ch}
+.hero .sub{color:#2b1d12;font-weight:700;max-width:46ch;background:rgba(255,255,255,.75);padding:8px 12px;border-radius:12px}
+@media (prefers-reduced-motion:reduce){.l2,.l3{animation:none}}
+
+/* Nav */
+nav{background:var(--grass);position:relative;z-index:5}
+nav .scroll{display:flex;gap:6px;padding:8px max(16px,4vw);max-width:1240px;margin:0 auto}
+nav a{flex:none;color:#fff;text-decoration:none;font-weight:800;padding:10px 14px;border-radius:12px;display:flex;align-items:center;gap:8px;min-height:44px}
+nav a[aria-current=page]{background:#fff;color:#2b4d1c}
+nav .mini{display:inline-block;width:34px;height:8px;border-radius:4px;background:rgba(255,255,255,.35);overflow:hidden}
+nav .mini i{display:block;height:100%;background:var(--sun)}
+@media(min-width:900px){nav{position:sticky;top:0}}
+.scroll{overflow-x:auto}
+
+section.view{padding-block:clamp(24px,4vw,56px)}
+.lead{font-size:19px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:20px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:16px}
+.card{background:var(--panel);border-radius:18px;padding:18px 20px}
+.band{background:var(--grass2)}
+.note{border-left:6px solid var(--sun);background:var(--panel);padding:12px 16px;border-radius:0 12px 12px 0;margin:1em 0}
+.warn{border-left-color:var(--red)}
+.kbd{font-weight:800;background:var(--code);border-radius:6px;padding:1px 7px;white-space:nowrap}
+
+/* Milestone header */
+.mhead{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px;align-items:center}
+@media(max-width:760px){.mhead{grid-template-columns:1fr}}
+.goal{font-size:19px;font-weight:700}
+.concepts{display:flex;flex-wrap:wrap;gap:8px;margin:.6em 0}
+.concepts span{background:var(--grass2);border:2px solid var(--grass);border-radius:30px;padding:3px 12px;font-weight:700;font-size:15px}
+.pbar{height:14px;border-radius:8px;background:var(--line);overflow:hidden;margin:.4em 0}
+.pbar i{display:block;height:100%;background:var(--grass);transition:width .3s}
+
+/* Steps */
+.steps{counter-reset:s;display:grid;gap:18px;margin-top:20px}
+.step{border:2px solid var(--line);border-radius:18px;padding:18px 20px;background:var(--bg)}
+.step.done{border-color:var(--grass);background:var(--grass2)}
+.step h3{display:flex;gap:10px;align-items:baseline}
+.step h3 b{flex:none;background:var(--ink);color:var(--bg);border-radius:10px;padding:0 10px;font-size:18px}
+.step.done h3 b{background:var(--grass);color:#fff}
+.test{font-weight:700}
+.test::before{content:"Teste: ";color:var(--red)}
+.helps{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.hp{margin:10px 0;padding:14px 16px;border-radius:14px;background:var(--panel)}
+.hp h4{margin:0 0 6px;font-size:16px}
+.why{background:light-dark(#fff6d6,#3a3214);border-radius:14px;padding:14px 16px;margin-top:10px}
+.why h4{margin:0 0 4px}
+.chk{display:flex;align-items:center;gap:10px;font-weight:800;margin-top:10px;cursor:pointer;min-height:44px}
+.chk input{width:26px;height:26px;accent-color:var(--grass)}
+.blist{display:flex;flex-wrap:wrap;gap:6px}
+
+/* Scratch blocks */
+.code{overflow-x:auto;padding:12px;background:var(--code);border-radius:12px;margin:8px 0}
+.scripts{display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start}
+.scr{display:inline-flex;flex-direction:column;align-items:flex-start;font:700 14px/1.3 Nunito,sans-serif}
+.scr .cap{font:700 13px Nunito;color:var(--soft);margin-bottom:4px}
+.b{background:var(--c);color:#fff;padding:7px 10px;border-radius:5px;border:1px solid rgba(0,0,0,.18);margin-top:-1px;white-space:nowrap;display:flex;align-items:center;gap:4px}
+.hat{border-radius:20px 20px 5px 5px;padding-top:12px;min-width:150px}
+.cb{background:var(--c);border-radius:5px;border:1px solid rgba(0,0,0,.18);margin-top:-1px;color:#fff;display:flex;flex-direction:column;align-items:stretch}
+.cb>.b{border:0;margin:0;background:none}
+.ci{margin-left:16px;background:var(--code);display:flex;flex-direction:column;align-items:flex-start;min-height:26px;padding:1px 0;border-radius:4px 0 0 4px}
+.cf{height:16px}
+.ce{padding:4px 10px}
+.ev,.ct{color:#3a2600}.ev .b,.ct.b,.ct>.b,.ct .ce{color:#3a2600}
+.ev{--c:#FFBF00}.mo{--c:#4C97FF}.lo{--c:#9966FF}.so{--c:#CF63CF}.ct{--c:#FFAB19}.se{--c:#5CB1D6}.op{--c:#59C059}.va{--c:#FF8C1A}
+.b.ev,.b.ct,.cb.ct>.b,.cb.ct>.ce{color:#3a2600}
+.n{background:#fff;color:#4a4a4a;border-radius:20px;padding:1px 9px;min-width:26px;text-align:center;display:inline-block}
+.d{background:rgba(0,0,0,.14);border-radius:5px;padding:1px 7px;display:inline-block}
+.d::after{content:" ▾";font-size:11px}
+.r{background:var(--c);color:#fff;border-radius:20px;padding:2px 8px;border:1px solid rgba(0,0,0,.2);display:inline-flex;align-items:center;gap:4px}
+.hx{background:var(--c);color:#fff;padding:3px 14px;display:inline-flex;align-items:center;gap:4px;clip-path:polygon(10px 0,calc(100% - 10px) 0,100% 50%,calc(100% - 10px) 100%,10px 100%,0 50%)}
+.r.va,.hx.op,.r.op,.r.mo,.r.lo,.hx.se{color:#fff}
+.flag{color:#2e9e2e;font-size:16px;background:#fff;border-radius:4px;padding:0 3px}
+.new{box-shadow:0 0 0 3px #ff2e7e inset}
+.newtag{display:inline-block;border:3px solid #ff2e7e;border-radius:5px;padding:0 6px;font-weight:800;font-size:14px}
+.chip{display:inline-block;border-radius:20px;padding:4px 12px;color:#fff;font-weight:700;font-size:14px;background:var(--c)}
+.chip.ev,.chip.ct{color:#3a2600}
+
+/* Quiz */
+.quiz{display:grid;gap:14px}
+.q{background:var(--panel);border-radius:16px;padding:16px 18px}
+.q .opts{display:grid;gap:8px;margin-top:8px}
+.q .opts button{text-align:left;border-color:var(--line);font-weight:600}
+.q .opts button.ok{border-color:var(--grass);background:var(--grass2)}
+.q .opts button.no{border-color:var(--red)}
+.q .fb{margin-top:8px;font-weight:700}
+
+/* Demos */
+.demo{background:var(--panel);border-radius:18px;padding:16px}
+.flip{display:flex;gap:16px;flex-wrap:wrap;align-items:center}
+.flip .pic{width:min(260px,100%);aspect-ratio:600/520;background:#fff;border-radius:14px;display:grid;place-items:center}
+.flip .pic img{width:100%}
+.ctrl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ctrl input[type=range]{width:180px;padding:0}
+.belt{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;border-radius:14px;background:#cdebf8}
+.belt .tile{position:absolute;top:0;height:100%;background:url(img/weide_vorne.webp) center/100% 100% no-repeat}
+.belt .tile span{position:absolute;top:8px;left:8px;background:var(--ink);color:var(--bg);font-weight:800;border-radius:8px;padding:0 10px}
+.belt .tile.b span{background:var(--red);color:#fff}
+.belt .win{position:absolute;top:0;height:100%;border:4px solid var(--ink);border-radius:6px;box-shadow:0 0 0 2000px rgba(255,255,255,.62)}
+.belt .win em{position:absolute;bottom:-2px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);font-style:normal;font-weight:800;font-size:13px;padding:0 8px;border-radius:6px 6px 0 0;white-space:nowrap}
+.belt .ph{position:absolute;bottom:9%;width:15%}
+.readout{font:800 22px "Baloo 2",sans-serif}
+.coord{width:100%;max-width:520px}
+
+.strip{display:flex;gap:6px;overflow-x:auto;padding:8px 0}
+.strip img{height:90px;flex:none;background:#fff;border-radius:8px}
+.ideas{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px}
+.idea{background:var(--panel);border-radius:16px;padding:16px}
+.lvl{font-size:14px;font-weight:800;color:var(--red)}
+.faq details{border-bottom:2px solid var(--line);padding:10px 0}
+.faq summary{font-weight:800;cursor:pointer;min-height:36px;display:flex;align-items:center}
+.faq ul{margin:.4em 0}
+.tag{font-size:13px;font-weight:800;background:var(--code);border-radius:6px;padding:2px 8px;margin-right:6px}
+pre{white-space:pre-wrap;background:var(--code);padding:14px;border-radius:12px;font:14px/1.5 ui-monospace,Menlo,monospace;overflow-x:auto}
+.plan{display:grid;gap:6px}
+.plan div{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr);gap:10px;align-items:center}
+.plan span{display:block;height:26px;border-radius:8px;background:var(--grass);color:#fff;font-weight:800;font-size:14px;padding:3px 10px;white-space:nowrap}
+.foot{background:var(--grass);color:#fff;padding:24px 0;font-weight:700}
+.foot a{color:#fff}
+[hidden]{display:none!important}
+.dls{display:flex;flex-wrap:wrap;gap:10px;margin:.4em 0 .9em}
+.dlb{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:10px 18px;border-radius:14px;background:#4c97ff;color:#fff!important;font-weight:800;text-decoration:none;font-size:17px;box-shadow:0 4px 0 #2f6fd6}
+.dlb:hover{background:#3d86ee}
+.dlb.alt{background:#fff;color:#2f6fd6!important;box-shadow:0 3px 0 #c9daf5;border:2px solid #c9daf5;font-size:15px;min-height:40px;padding:6px 14px}
+.sg{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:22px;align-items:start}
+@media(max-width:820px){.sg{grid-template-columns:1fr}}
+.do{font-size:19px;font-weight:700;margin:.2em 0 .6em}
+.need{font-weight:800;margin:.6em 0 .2em;font-size:15px;color:var(--soft)}
+.pal{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:flex-start}
+.scr{flex:none;width:max-content}.scr *{flex-shrink:0;min-width:auto}.scr .b,.scr .cb{min-width:max-content}
+.pic .strip img{height:70px}
+.mstack{flex-direction:row!important}.sxmenu{grid-template-columns:1fr!important}
+.pic{display:grid;gap:4px}
+.mnote{font-size:13px;color:var(--soft);margin:2px 0 0}
+.sx{position:relative;background:#e9f1fc;border:2px solid #c9d6ea;border-radius:12px;padding:10px;color:#575e75;font:700 14px Nunito,sans-serif}
+.sxbar{background:#fff;border-radius:8px;padding:6px 10px;margin-bottom:8px;color:#575e75}
+.sxgrid{display:flex;gap:10px;background:#fff;border-radius:8px;padding:10px;min-height:96px}
+.sxs{position:relative;width:84px;border:3px solid #855cd6;border-radius:10px;background:#fff;display:flex;flex-direction:column;align-items:center;padding:4px}
+.sxs svg{width:60px}
+.bin{position:absolute;top:-12px;right:-12px;width:28px;height:28px;border-radius:50%;background:#855cd6;color:#fff;font-style:normal;display:grid;place-items:center;box-shadow:0 0 0 4px #ff2e7e}
+.callout{display:inline-block;margin-top:8px;background:#ff2e7e;color:#fff;border-radius:8px;padding:3px 10px;font-size:14px}
+.sxmenu{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:end}
+.sxmenu .sxbar{grid-column:1/-1}
+.sxmenu .callout{grid-column:1/-1}
+.mstack{display:flex;flex-direction:column;gap:8px;align-items:center}
+.mb{width:40px;height:40px;border-radius:50%;background:#855cd6;color:#fff;display:grid;place-items:center;font-size:20px}
+.mb.main{width:54px;height:54px;font-size:30px;background:#855cd6}
+.mb.hi{background:#4c97ff;box-shadow:0 0 0 4px #ff2e7e}
+.mlabel{align-self:start;background:#575e75;color:#fff;border-radius:8px;padding:4px 10px;justify-self:start}
+.sxtabs{display:flex;gap:4px;margin-bottom:8px}
+.sxtabs span{background:#d9e3f2;border-radius:8px 8px 0 0;padding:5px 12px}
+.sxtabs .on{background:#fff;color:#855cd6;box-shadow:inset 0 -3px #855cd6}
+.clist{background:#fff;border-radius:8px;padding:8px;display:grid;gap:6px;max-width:260px}
+.cti{display:grid;grid-template-columns:24px 56px 1fr;align-items:center;gap:6px;border:2px solid #d9e3f2;border-radius:8px;padding:3px 6px;font-size:13px}
+.cti.sel{border-color:#855cd6}
+.cti img{width:56px}
+.cti.dots{display:block;text-align:center;border:0}
+.sxdlg{max-width:320px}
+.dh{background:#855cd6;color:#fff;border-radius:8px 8px 0 0;padding:8px;text-align:center}
+.db{background:#fff;border-radius:0 0 8px 8px;padding:12px;display:grid;gap:8px}
+.din{border:2px solid #4c97ff;border-radius:6px;padding:6px 10px;color:#2b1d12}
+.dr{display:flex;align-items:center;gap:8px;margin:0;font-weight:700}
+.dr i{width:16px;height:16px;border-radius:50%;border:2px solid #855cd6}
+.dr i.on{background:#855cd6;box-shadow:inset 0 0 0 3px #fff}
+.dbt{display:flex;justify-content:flex-end;gap:8px}
+.dbt span{border-radius:8px;padding:4px 12px;background:#e9f1fc}
+.dbt .ok{background:#855cd6;color:#fff;box-shadow:0 0 0 3px #ff2e7e}
+.stage{position:relative;aspect-ratio:4/3;overflow:hidden;border:3px solid #c9d6ea;border-radius:10px}
+.stage .full{position:absolute;top:0;left:0;width:100%;height:100%}
+.stage .spr{position:absolute;transform:translate(-50%,-50%)}
+.stage .gap{position:absolute;right:4%;bottom:14%;background:#ff2e7e;color:#fff;font-weight:800;border-radius:8px;padding:2px 10px}
+.mon{position:absolute;top:2%;display:flex;align-items:center;gap:6px;background:#fff;border:1px solid #c9d6ea;border-radius:6px;padding:2px 6px;font:700 12px Nunito,sans-serif;color:#575e75}
+.mon b{background:#ff8c1a;color:#fff;border-radius:4px;padding:0 6px}
+.over{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);background:#d8432f;color:#fff;font:800 clamp(18px,4vw,34px) "Baloo 2",sans-serif;padding:8px 20px;border:4px solid #2b1d12;border-radius:12px;white-space:nowrap}
+.sarrow{position:absolute;transform:translate(-50%,-50%);background:#ff2e7e;color:#fff;font:800 13px Nunito,sans-serif;border-radius:8px;padding:2px 8px;white-space:nowrap}
+.keys{display:flex;gap:10px;justify-content:center;padding:16px;background:var(--panel);border-radius:12px}
+.key{width:64px;height:64px;border-radius:12px;background:#fff;color:#2b1d12;border:3px solid #2b1d12;box-shadow:0 5px 0 #2b1d12;display:grid;place-items:center;font:800 30px Nunito,sans-serif}
+.swap{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:6px 0;padding:10px;background:var(--code);border-radius:12px}
+.swap>span{font-weight:800}
+.bigpic{display:grid;place-items:center;background:var(--panel);border-radius:12px;padding:16px}
+
+.flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,128px),1fr));gap:10px;margin-top:14px}
+.flow div{background:var(--grass2);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:2px}
+.flow b{font:800 26px "Baloo 2",sans-serif;color:var(--grass)}.flow span{font-weight:800}.flow small{font-size:14px;color:var(--soft)}
+.tabs{display:flex;flex-wrap:wrap;gap:8px}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg)}
+.stuck{color:var(--red)}
+.ovg{border-collapse:separate;border-spacing:3px;width:auto}
+.ovg td,.ovg th{border:0;padding:0 4px;white-space:nowrap;font-size:14px}
+.ovg th.ms{text-align:center;font-weight:800}
+.ovg i{display:block;width:16px;height:22px;border-radius:4px;background:var(--line)}
+.ovg i.d{background:var(--grass)}.ovg i.s{background:var(--red)}
+.ovg button{min-height:32px;padding:2px 8px;font-size:14px}
+.stat{font:800 34px "Baloo 2",sans-serif;line-height:1}
+.small{font-size:15px;color:var(--soft)}
+table{border-collapse:collapse;width:100%}
+td,th{border-bottom:1px solid var(--line);padding:8px;text-align:left;vertical-align:top}
+@media(max-width:600px){table{font-size:14px}}
+</style>
+</head>
+<body>
+
+<header class="hero" id="top">
+  <div class="layer l1"></div><div class="layer l2"></div><div class="layer l3"></div>
+  <img class="dyn" id="heroDyn" src="img/dynamit_01_brennt.webp" alt="Dynamit mit brennender Lunte">
+  <img class="horse" id="heroHorse" src="img/pferd_laufen_01.webp" alt="Galoppierendes Cartoon-Pferd">
+  <div class="wrap title">
+    <h1>Mein Jump & Run in Scratch</h1>
+    <p class="sub">Dein Arbeitsheft: In 5 Meilensteinen baust du ein eigenes Spiel. Ein Pferd galoppiert durch die Welt, sammelt Orden und springt über Dynamit.</p>
+  </div>
+</header>
+
+<nav aria-label="Kapitel"><div class="scroll" id="nav"></div></nav>
+
+<main>
+<!-- START -->
+<section class="view" data-view="start" id="v-start">
+  <div class="wrap">
+    <div class="grid2">
+      <div>
+        <h2>So geht's</h2>
+        <div class="flow">
+          <div><b>1</b><span>Lesen</span><small>Was sollst du bauen?</small></div>
+          <div><b>2</b><span>Probieren</span><small>Baue es in Scratch.</small></div>
+          <div><b>3</b><span>Hilfe</span><small>Erst Tipp, dann Lösung.</small></div>
+          <div><b>4</b><span>Abhaken</span><small>Geschafft!</small></div>
+        </div>
+        <p style="margin-top:14px">Neue Blöcke in der Lösung sind <span class="newtag">pink</span> umrandet.</p>
+        <p class="small">Die Bilder der Scratch-Oberfläche sind nachgezeichnet. In echtem Scratch sieht es ähnlich aus.</p>
+      </div>
+      <div class="card">
+        <h3>Dein Fortschritt</h3>
+        <label for="pname">Dein Vorname oder Spitzname (kein Nachname)</label>
+        <input id="pname" autocomplete="off" placeholder="z. B. Mia">
+        <label for="pkurs">Kurs-Code (sagt dir deine Lehrkraft)</label>
+        <input id="pkurs" autocomplete="off" placeholder="z. B. 5b">
+        <div id="overview" style="margin-top:12px"></div>
+        <div class="ctrl" style="margin-top:12px">
+          <button id="copyProg" class="go">Abgabe-Code erzeugen</button>
+          <button id="resetProg" class="red">Alles zurücksetzen</button>
+        </div>
+        <pre id="codeOut" hidden></pre>
+        <p class="small" id="progMsg">Am Ende der Stunde: Code erzeugen und abgeben.</p>
+      </div>
+    </div>
+  </div>
+  <div class="band" style="margin-top:32px;padding-block:32px">
+    <div class="wrap grid2">
+      <div>
+        <h2>Bevor es losgeht</h2>
+        <p><b>1.</b> Öffne <a href="https://scratch.mit.edu/projects/editor/">Scratch</a>. Kein Konto nötig.</p>
+        <p><b>2.</b> Die Bilder lädst du direkt in den Schritten herunter.</p>
+        <div class="note warn"><b>3. Speichern!</b> Scratch speichert nicht von selbst.<br>Am Ende der Stunde: <span class="kbd">Datei</span> → <span class="kbd">Auf deinem Computer speichern</span>.<br>Nächste Stunde: <span class="kbd">Datei</span> → <span class="kbd">Von deinem Computer hochladen</span>.</div>
+      </div>
+      <div>
+        <h2>Dein Material</h2>
+        <div class="strip"><img src="img/pferd_laufen_03.webp" alt="Pferd"><img src="img/dynamit_02_brennt.webp" alt="Dynamit"><img src="img/orden.svg" alt="Orden"><img src="img/weide_02_farm.webp" alt="Weide"><img src="img/fantasie.webp" alt="Fantasiewelt"></div>
+        <p>Jedes Bild gibt es im passenden Schritt zum Herunterladen. Oder alles auf einmal:</p>
+        <div class="dls"><a class="dlb" href="dl/alles_material.zip" download>⬇ Alles auf einmal (ZIP, Ordner fuer_scratch)</a></div>
+      </div>
+    </div>
+  </div>
+  <div class="wrap" style="margin-top:32px">
+    <h2>Wichtige Scratch-Wörter</h2>
+    <div class="grid2">
+      <div class="grid3" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))">
+        <div class="card"><h3>Figur</h3>Alles, was sich bewegen kann: dein Pferd, das Dynamit, ein Orden.</div>
+        <div class="card"><h3>Kostüm</h3>Ein Bild einer Figur. Eine Figur kann viele Kostüme haben, wie ein Schauspieler.</div>
+        <div class="card"><h3>Bühne</h3>Das Fenster, in dem dein Spiel läuft. Ihr Bild heißt Bühnenbild.</div>
+        <div class="card"><h3>Skript</h3>Zusammengesteckte Blöcke. Oben steht immer ein Startblock (Hut).</div>
+        <div class="card"><h3>Schleife</h3>Wiederholt die Blöcke darin, z. B. für immer: <i>wiederhole fortlaufend</i>.</div>
+        <div class="card"><h3>Bedingung</h3><i>falls … dann</i>: Die Blöcke darin laufen nur, wenn die Frage mit Ja beantwortet wird.</div>
+        <div class="card"><h3>Variable</h3>Eine Kiste mit Namen, in der eine Zahl liegt, z. B. Punkte oder Leben.</div>
+        <div class="card"><h3>Klon</h3>Eine Kopie einer Figur, die während des Spiels entsteht und wieder verschwindet.</div>
+      </div>
+      <div class="card">
+        <h3>Wo ist was? Die Koordinaten</h3>
+        <p><b>x</b> = links oder rechts. <b>y</b> = oben oder unten. Die Mitte ist 0 | 0.</p>
+        <svg class="coord" viewBox="0 0 520 400" role="img" aria-label="Scratch-Bühne mit Koordinaten: x von minus 240 bis 240, y von minus 180 bis 180">
+          <rect x="20" y="20" width="480" height="360" rx="8" fill="#cdebf8" stroke="currentColor" stroke-width="3"/>
+          <line x1="20" y1="200" x2="500" y2="200" stroke="currentColor" stroke-width="2" stroke-dasharray="6 6"/>
+          <line x1="260" y1="20" x2="260" y2="380" stroke="currentColor" stroke-width="2" stroke-dasharray="6 6"/>
+          <g font-family="Nunito" font-weight="800" font-size="17" fill="currentColor">
+            <text x="28" y="192">x: −240</text><text x="420" y="192">x: 240</text>
+            <text x="268" y="42">y: 180</text><text x="268" y="372">y: −180</text>
+            <text x="268" y="222">0 | 0</text>
+          </g>
+          <image href="img/pferd_stehen.webp" x="90" y="241" width="100" height="87"/>
+          <text x="70" y="236" font-family="Nunito" font-weight="800" font-size="15" fill="#d8432f">Pferd: x −120, y −85</text>
+        </svg>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Milestones are rendered by script into these -->
+<section class="view" data-view="m1" id="v-m1" hidden></section>
+<section class="view" data-view="m2" id="v-m2" hidden></section>
+<section class="view" data-view="m3" id="v-m3" hidden></section>
+<section class="view" data-view="m4" id="v-m4" hidden></section>
+<section class="view" data-view="m5" id="v-m5" hidden></section>
+
+<!-- WERKSTATT -->
+<section class="view" data-view="werkstatt" id="v-werkstatt" hidden>
+  <div class="wrap">
+    <div class="mhead">
+      <div>
+        <h2>Kreativ-Werkstatt</h2>
+        <p class="lead">Hier erfindest du dein eigenes Spiel: eine Figur, eine Welt, Dinge zum Sammeln und gefährliche Gegner. Du beschreibst oder zeichnest, Claude macht daraus fertige Bilder für Scratch. Die Animationen musst du nicht selbst zeichnen.</p>
+        <div class="flow">
+          <div><b>1</b><span>Idee finden</span><small>Ideen-Würfel oder eigene Idee</small></div>
+          <div><b>2</b><span>Beschreiben oder zeichnen</span><small>Steckbrief ausfüllen</small></div>
+          <div><b>3</b><span>Claude baut die Bilder</span><small>mit deiner Lehrkraft</small></div>
+          <div><b>4</b><span>Testen und verbessern</span><small>Änderungswunsch eintragen</small></div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Ideen-Würfel</h3>
+        <p class="small">Keine Idee? Würfle! Du darfst alles ändern, was dir nicht gefällt.</p>
+        <p class="readout" id="dice" style="font-size:20px;line-height:1.3">Klicke auf Würfeln.</p>
+        <div class="ctrl"><button id="diceBtn" class="go">Würfeln</button><button id="diceUse">Als Idee übernehmen</button></div>
+        <p class="small" id="diceMsg"></p>
+      </div>
+    </div>
+    <div class="tabs" role="tablist" id="wsTabs" style="margin-top:28px"></div>
+    <div class="grid2" style="margin-top:16px">
+      <form class="card" id="wsForm"></form>
+      <div>
+        <div class="card" id="wsTips"></div>
+        <div class="card" style="margin-top:16px">
+          <h3>Dein Steckbrief</h3>
+          <p class="small">Wird automatisch erstellt und in diesem Browser gespeichert. Kopiere ihn und gib ihn deiner Lehrkraft.</p>
+          <pre id="wsOut"></pre>
+          <button id="wsCopy" class="go">Steckbrief kopieren</button> <span id="wsMsg" class="small"></span>
+        </div>
+      </div>
+    </div>
+    <h3 style="margin-top:32px">So wird deine Beschreibung richtig gut</h3>
+    <div class="grid2">
+      <div class="card"><span class="lvl">zu ungenau</span><p>„Ein cooles Tier.“</p><p class="small">Claude muss raten. Das Ergebnis sieht dann vielleicht ganz anders aus, als du es dir vorstellst.</p></div>
+      <div class="card"><span class="lvl" style="color:var(--grass)">gut</span><p>„Ein kleiner grüner Frosch mit großen Augen und einer roten Mütze. Er hüpft statt zu laufen. Er ist frech und lacht immer.“</p><p class="small">Farbe, Größe, ein besonderes Merkmal, wie er sich bewegt und wie er drauf ist.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- UEBERSICHT -->
+<section class="view" data-view="lehrkraft" id="v-uebersicht" hidden>
+  <div class="wrap">
+    <h2>Klassenübersicht</h2>
+    <p class="lead">Für die Lehrkraft. Die Schüler erzeugen auf der Startseite einen <b>Abgabe-Code</b> und schicken ihn Ihnen, z. B. über die Lernplattform oder den Klassenchat. Sie fügen die Codes hier ein. Schüler brauchen kein Konto. Sind Sie als Lehrkraft angemeldet, wird Ihre Übersicht gespeichert und ist auf jedem Gerät verfügbar. Sonst bleibt sie nur in diesem Browser.</p>
+    <div class="card" id="acct" style="margin-bottom:20px" hidden>
+      <h3>Anmeldung</h3>
+      <p id="acctMsg">Verbindung wird geprüft … Ohne Anmeldung bleibt die Übersicht nur in diesem Browser.</p>
+      <p id="viewBanner" class="note" hidden></p>
+    </div>
+    <div class="card" id="master" hidden style="margin-bottom:20px">
+      <h3>Master-Bereich: Lehrkräfte verwalten</h3>
+      <ol class="small" style="font-size:16px;color:var(--ink)">
+        <li><b>Lehrkraft einladen:</b> Oben rechts auf <b>Teilen</b> klicken, die E-Mail der Lehrkraft eintragen, Rolle <b>Editor</b> wählen. Die Lehrkraft öffnet den Link mit ihrem claude.ai-Konto und meldet sich damit an.</li>
+        <li><b>Lehrkraft entfernen:</b> Im selben Teilen-Menü die Person entfernen. Ihre gespeicherten Daten löschen Sie unten.</li>
+        <li><b>Schüler:</b> Im Teilen-Menü „Jeder mit dem Link“ auf <b>Betrachter</b> stellen. Schüler brauchen kein Konto, sie öffnen nur den Link.</li>
+      </ol>
+      <div class="scroll" id="masterList"><p>Lade Lehrkräfte …</p></div>
+    </div>
+    <div class="grid2">
+      <div class="card">
+        <label for="codesIn">Abgabe-Codes einfügen (beliebig viele, einer pro Zeile)</label>
+        <textarea id="codesIn" placeholder="JR1-…" style="min-height:120px"></textarea>
+        <div class="ctrl" style="margin-top:10px"><button id="codesAdd" class="go">Hinzufügen</button><span id="codesMsg" class="small"></span></div>
+      </div>
+      <div class="card">
+        <label for="kursSel">Kurs anzeigen</label>
+        <select id="kursSel"></select>
+        <label for="sortSel">Sortieren nach</label>
+        <select id="sortSel"><option value="n">Name</option><option value="p">Fortschritt</option><option value="t">Datum der Abgabe</option></select>
+        <div class="ctrl" style="margin-top:12px"><button id="ovCopy">Übersicht als Text kopieren</button><button id="ovClear" class="red">Kurs leeren</button></div>
+        <p class="small" id="ovMsg"></p>
+      </div>
+    </div>
+    <div id="ovStats" class="grid3" style="margin-top:20px"></div>
+    <h3 style="margin-top:24px">Wer ist wo?</h3>
+    <p class="small">Jedes Kästchen ist ein Schritt. Grün = geschafft, rot = „Ich stecke hier fest“. Fahren Sie über ein Kästchen für den Schritt-Namen. Gibt ein Schüler einen neuen Code ab, ersetzt er den alten.</p>
+    <div class="scroll" id="ovGrid"></div>
+    <div class="note" style="margin-top:20px"><b>Datenschutz:</b> Der Code enthält nur Vor- oder Spitzname, Kurs-Code, abgehakte Schritte, richtige Denkfragen und das Datum. Schüler haben kein Konto und speichern nichts online. Die Klassenübersicht liegt nur in Ihrem Browser auf diesem Gerät. Am besten Spitznamen oder Kürzel verwenden.</div>
+  </div>
+</section>
+
+<!-- FEHLER -->
+<section class="view" data-view="fehler" id="v-fehler" hidden>
+  <div class="wrap">
+    <h2>Hilfe! Es klappt nicht.</h2>
+    <p class="lead">Suche dein Problem. Geh die Prüfpunkte der Reihe nach durch. Meistens ist es eine Kleinigkeit.</p>
+    <label for="fsearch">Problem suchen</label>
+    <input id="fsearch" placeholder="z. B. läuft nicht, Lücke, Highscore">
+    <div class="faq" id="faq"></div>
+    <div class="note" style="margin-top:20px"><b>Immer noch kaputt?</b> Erkläre einem Mitschüler laut, was jeder Block macht. Oft merkst du dabei selbst den Fehler. Dann frag deine Lehrkraft.</div>
+  </div>
+</section>
+
+<!-- LEHRKRAFT -->
+<section class="view" data-view="lehrkraft" id="v-lehrkraft" hidden>
+  <div class="wrap">
+    <h2>Für die Lehrkraft</h2>
+    <p class="lead">Das Heft ist modular: Jeder Meilenstein lässt sich in eine oder mehrere Doppelstunden legen. Schnelle Schülerinnen und Schüler arbeiten mit den Zusatzaufgaben weiter, langsamere nutzen die Hilfestufen.</p>
+    <div class="grid2">
+      <div class="card">
+        <h3>Zeitbedarf (grobe Schätzung, Einzelstunden à 45 min)</h3>
+        <div class="plan" id="plan"></div>
+        <p class="small">Schätzung für eine Anfängergruppe. Der tatsächliche Umfang ist noch offen und lässt sich über Zusatzaufgaben und Meilenstein 5 strecken oder kürzen.</p>
+      </div>
+      <div class="card">
+        <h3>Vorbereitung</h3>
+        <ul>
+          <li>Prüfen, ob <b>scratch.mit.edu/projects/editor</b> im Schulnetz erreichbar ist (inkl. Kostüm-Upload).</li>
+          <li>Alle Figuren gibt es direkt im passenden Schritt als <b>.sprite3</b> (mit allen Kostümen, Name, Größe und Startplatz), die Bühnenbilder als PNG. Einzelbilder gibt es als ZIP.</li>
+          <li>Speicherort für die .sb3-Dateien festlegen (Netzlaufwerk, USB-Stick, Lernplattform). Ohne Konto gibt es keine Cloud-Speicherung.</li>
+          <li>Einen <b>Kurs-Code</b> festlegen (z. B. 5b). Die Schüler tragen ihn mit ihrem Vornamen auf der Startseite ein und schicken am Stundenende ihren <b>Abgabe-Code</b>. Sie fügen alle Codes in der <b>Klassenübersicht</b> (weiter unten) ein.</li>
+        </ul>
+      </div>
+    </div>
+    <h3 style="margin-top:28px">Didaktische Bausteine im Heft</h3>
+    <div class="grid3">
+      <div class="card"><b>Hilfestufen statt Vorsagen.</b> Tipp → Blockliste → Lösung. Die Lösung zeigt neue Blöcke markiert und immer ein „Warum klappt das?“.</div>
+      <div class="card"><b>Verstehen sichern.</b> Pro Meilenstein Denkfragen mit Erklärung, z. B. „Was passiert, wenn die Schleife fehlt?“. Gut auch als Einstieg in die nächste Stunde.</div>
+      <div class="card"><b>Erklärmodelle.</b> Daumenkino (Animation) und Laufband mit Bühnenfenster (Scrollen) als interaktive Demos.</div>
+      <div class="card"><b>Testen als Prinzip.</b> Jeder Schritt endet mit „Teste:“. In M3 wird Lebensverlust erst mit einer Testtaste geprüft, bevor das Dynamit kommt.</div>
+      <div class="card"><b>Differenzierung.</b> Zusatzaufgaben (leicht/mittel/knifflig), Profi-Varianten wie Schwerkraft-Sprung und Parallax-Hügel.</div>
+      <div class="card"><b>Fehlerkatalog.</b> Typische Anfängerfehler mit Prüfpunkten. Tipp: Schüler, die fertig sind, als „Experten“ einsetzen.</div>
+    </div>
+
+    <div class="band" style="margin:32px calc(-1 * max(16px,4vw)) 0;padding:28px max(16px,4vw);border-radius:18px">
+      <h2>Aus Schülerideen werden Spielfiguren (mit Claude)</h2>
+      <p class="lead">Animationen zu zeichnen ist für die meisten Schüler zu schwer. In der <a href="#werkstatt">Kreativ-Werkstatt</a> beschreiben die Schüler Figur, Welt, Sammelobjekte und Gegner oder zeichnen sie auf Papier. Claude macht daraus Scratch-fertige Dateien, die ohne Änderung in die Skripte des Hefts passen. Am besten mit dem Skill <b>scratch-sprite-werkstatt</b>: Er legt Stil, Größen, Bildanzahl und kindgerechte Rückfragen fest.</p>
+      <div class="grid3" style="margin-bottom:20px">
+        <div class="card"><b>Variante A: Sammeln.</b> Sie sammeln Steckbriefe und Fotos und geben sie nach der Stunde in einen Chat. Am schnellsten für die ganze Klasse.</div>
+        <div class="card"><b>Variante B: Werkstatt-Termin.</b> Ein Schüler sitzt mit Ihnen am Rechner. Claude stellt ihm einfache Fragen mit Auswahl und zeigt zuerst einen Entwurf. Der Schüler entscheidet mit.</div>
+        <div class="card"><b>Variante C: Feedback-Runde.</b> Schüler testen die Bilder in Scratch und tragen einen Änderungswunsch in den Steckbrief ein. Sie geben ihn im selben Chat weiter.</div>
+      </div>
+      <div class="grid2">
+        <ol>
+          <li><b>Sammeln.</b> Steckbriefe einsammeln (kopierter Text) und Zeichnungen gerade und hell abfotografieren. Nur Vornamen oder Kürzel verwenden.</li>
+          <li><b>Chat öffnen.</b> Einen Chat starten (mit dem Skill reicht der Steckbrief, sonst die Vorlage rechts davor setzen). Pro Steckbrief eine Nachricht, Foto der Zeichnung anhängen.</li>
+          <li><b>Entwurf, dann Serie.</b> Claude zeigt erst einen Entwurf (ein Bild). Nach Ihrem OK folgt die ganze Serie mit Übersicht und Animations-Vorschau. Achten auf: gleiche Größe in allen Bildern, Füße auf gleicher Höhe, Figur schaut nach rechts, flüssiger Laufzyklus.</li>
+          <li><b>Nachbessern.</b> Kurz sagen, was stört, z. B. „Die Beine sind in Bild 3 zu kurz“ oder „Mach die Farben kräftiger“.</li>
+          <li><b>Zurückgeben.</b> Am einfachsten als <b>.sprite3</b>-Datei (Claude darum bitten). Der Schüler lädt sie mit „Figur hochladen“ und hat sofort alle Kostüme. Die Skripte vom Pferd lassen sich auf die neue Figur ziehen, nur die Kostümnamen anpassen.</li>
+          <li><b>Formate.</b> Figur: 15 Bilder 600 × 520 (wie Pferd). Welt: Himmel, Hügel, Boden je 960 × 720, nahtlos. Sammelobjekt: 200 × 200, 1 oder 6 Bilder. Gegner: 13 Bilder 880 × 880 (wie Dynamit). So funktionieren die Skripte des Hefts unverändert.</li>
+        </ol>
+        <div>
+          <h3>Prompt-Vorlage (falls kein Skill installiert ist)</h3>
+          <pre id="promptTpl">Erstelle aus dem folgenden Steckbrief (und der angehängten Zeichnung, falls vorhanden) eine Spielfigur für unser Scratch-Jump-&-Run. Gleiches Format wie das Pferd aus dem Projektmaterial:
+
+- 15 PNG-Bilder mit transparentem Hintergrund, je 600 × 520 px
+- Figur schaut nach rechts, ist in allen Bildern gleich groß, Füße im Laufzyklus immer auf derselben Höhe
+- flacher Cartoon-Stil mit dunklen Konturen, wenige kräftige Farben
+- Dateinamen: NAME_stehen, NAME_laufen_01 bis NAME_laufen_08 (ein kompletter Schrittzyklus), NAME_sprung_1_ducken, NAME_sprung_2_absprung, NAME_sprung_3_aufstieg, NAME_sprung_4_hoehepunkt, NAME_sprung_5_fallen, NAME_sprung_6_landung
+- zusätzlich SVG-Versionen, eine Übersicht aller Bilder und eine animierte GIF-Vorschau
+- zusätzlich fertig für Scratch als KÜRZEL_figur.sprite3 (alle 15 Kostüme in richtiger Reihenfolge, bitmapResolution 2)
+- alles als ZIP mit dem Namen: KÜRZEL_figur.zip
+
+Steckbrief:
+(hier einfügen)</pre>
+          <button id="promptCopy" class="go">Vorlage kopieren</button> <span id="promptMsg" class="small"></span>
+        </div>
+      </div>
+    </div>
+
+    <h3 style="margin-top:32px">Noch offen</h3>
+    <ul>
+      <li><b>Stundenumfang:</b> Wie viele Stunden stehen zur Verfügung? Danach richtet sich, ob Meilenstein 5 frei oder angeleitet läuft.</li>
+      <li><b>Fortschritt:</b> siehe <b>Klassenübersicht</b> (weiter unten). Schüler schicken einen Abgabe-Code, Sie fügen ihn dort ein. Eine automatische Live-Übersicht wäre möglich, würde aber Vornamen auf einem Server speichern.</li>
+    </ul>
+  </div>
+</section>
+</main>
+
+<footer class="foot"><div class="wrap">Viel Spaß beim Programmieren! Scratch ist ein Projekt der Scratch Foundation. Bildmaterial: eigene Grafiken des Kurses.</div></footer>
+
+<script>
+var DB=null,UID=null,U=null,cloudReady=false,viewOv=null,viewName='',wq=Promise.resolve(),wt=null,acctBase='';
+{
+/* ---------- Scratch block rendering ---------- */
+const OPEN='([<',CLOSE=')]>';
+function match(s,i){let d=0;for(let j=i;j<s.length;j++){const c=s[j];if(OPEN.includes(c))d++;else if(CLOSE.includes(c)){d--;if(d===0)return j}}return s.length-1}
+function fmt(s){let o='',i=0;while(i<s.length){const c=s[i];if(c==='('||c==='<'||c==='['){const j=match(s,i);const inner=s.slice(i+1,j);
+ if(c==='['){o+='<span class="d">'+inner+'</span>'}
+ else{const k=topBar(inner);if(k>0){const cat=inner.slice(0,k),txt=inner.slice(k+1);o+=c==='<'?'<span class="hx '+cat+'">'+fmt(txt)+'</span>':'<span class="r '+cat+'">'+fmt(txt)+'</span>'}else o+='<span class="n">'+fmt(inner)+'</span>'}
+ i=j+1}else if(c==='⚑'){o+='<span class="flag">⚑</span>';i++}else{o+=c;i++}}return o}
+function topBar(s){let d=0;for(let i=0;i<s.length&&i<4;i++){const c=s[i];if(OPEN.includes(c))d++;if(CLOSE.includes(c))d--;if(c==='|'&&d===0)return i}return -1}
+function blk(b){const nw=b.n?' new':'';
+ if(b.i){let h='<div class="cb '+b.c+nw+'"><div class="b">'+fmt(b.t)+'</div><div class="ci">'+b.i.map(blk).join('')+'</div>';
+  if(b.e)h+='<div class="ce">sonst</div><div class="ci">'+b.e.map(blk).join('')+'</div>';return h+'<div class="cf"></div></div>'}
+ return '<div class="b '+b.c+(b.h?' hat':'')+nw+'">'+fmt(b.t)+'</div>'}
+function script(arr,cap){return '<div class="scr">'+(cap?'<div class="cap">'+cap+'</div>':'')+arr.map(blk).join('')+'</div>'}
+function scripts(list){return '<div class="code"><div class="scripts">'+list.map(x=>script(x.s,x.cap)).join('')+'</div></div>'}
+const H=(c,t)=>({c,t,h:1}),S=(c,t)=>({c,t}),C=(c,t,i,e)=>({c,t,i,e});
+const N=b=>(b.n=1,b);
+const nn=(f,b)=>f?N(b):b;
+const FLAG=()=>H('ev','Wenn ⚑ angeklickt wird');
+const chip=(c,t)=>'<span class="chip '+c+'">'+t+'</span>';
+
+/* ---------- Pferd-Skript in Ausbaustufen ---------- */
+function pferd(st,m2){
+ const L=[];
+ if(m2)L.push(nn(st==='m2',S('va','setze [Tempo] auf (0)')));
+ L.push(nn(st===4,C('ct','falls <se|Taste [Pfeil nach rechts] gedrückt?>, dann',[S('mo','zeige Richtung (90)'),m2?nn(st==='m2',S('va','setze [Tempo] auf (-6)')):S('mo','ändere x um (6)')])));
+ L.push(nn(st===4,C('ct','falls <se|Taste [Pfeil nach links] gedrückt?>, dann',[S('mo','zeige Richtung (-90)'),m2?nn(st==='m2',S('va','setze [Tempo] auf (6)')):S('mo','ändere x um (-6)')])));
+ const lv=(st==='m2'||st>=5);
+ if(lv){L.push(nn(st===5,C('ct','falls <op|<se|Taste [Pfeil nach rechts] gedrückt?> oder <se|Taste [Pfeil nach links] gedrückt?>>, dann',[S('lo','wechsle zum nächsten Kostüm'),C('ct','falls <op|(lo|Kostüm [Nummer]) &gt; (9)>, dann',[S('lo','wechsle zu Kostüm [pferd_laufen_01]')])],[S('lo','wechsle zu Kostüm [pferd_stehen]')])));
+  L.push(nn(st===5,S('ct','warte (0.05) Sekunden')))}
+ if(st==='m2'||st>=6)L.push(nn(st===6,C('ct','falls <se|Taste [Pfeil nach oben] gedrückt?>, dann',[S('lo','wechsle zu Kostüm [pferd_sprung_2_absprung]'),C('ct','wiederhole (10) mal',[S('mo','ändere y um (12)')]),S('lo','wechsle zu Kostüm [pferd_sprung_4_hoehepunkt]'),S('ct','warte (0.1) Sekunden'),S('lo','wechsle zu Kostüm [pferd_sprung_5_fallen]'),C('ct','wiederhole (10) mal',[S('mo','ändere y um (-12)')]),S('lo','wechsle zu Kostüm [pferd_sprung_6_landung]')])));
+ const top=[FLAG(),S('lo','setze Größe auf (45) %'),S('mo','gehe zu x: (-120) y: (-85)'),S('mo','zeige Richtung (90)'),S('mo','setze Drehtyp auf [links-rechts]'),S('lo','wechsle zu Kostüm [pferd_stehen]')];
+ if(st===3)top.forEach(N);
+ if(st===3)return top;
+ return top.concat([nn(st===4,C('ct','wiederhole fortlaufend',L))]);
+}
+const wiederBis='wiederhole bis <op|<op|(mo|x-Position) &lt; (-225)> oder <op|(mo|x-Position) &gt; (235)>>';
+
+/* ---------- Nachgezeichnete Scratch-Oberfläche und Bühnen-Vorschauen ---------- */
+const NOTE='<p class="mnote">Nachgezeichnet. In Scratch sieht es ähnlich aus.</p>';
+function arrow(t){return `<span class="callout">${t}</span>`}
+function mockSprites(){return `<div class="sx"><div class="sxbar">Figuren</div><div class="sxgrid">
+ <div class="sxs sel"><svg viewBox="0 0 60 50"><ellipse cx="30" cy="30" rx="18" ry="14" fill="#f9a23a" stroke="#7a4a12" stroke-width="2"/><circle cx="24" cy="26" r="3"/><circle cx="36" cy="26" r="3"/></svg><span>Figur1</span><i class="bin">✕</i></div>
+ </div>${arrow('1. Figur anklicken &nbsp; 2. auf ✕ klicken')}</div>${NOTE}`}
+function mockMenu(label,where){return `<div class="sx sxmenu"><div class="sxbar">${where}</div><div class="mstack"><span class="mb hi">↑</span><span class="mb">★</span><span class="mb">✎</span><span class="mb">⌕</span><span class="mb main">+</span></div><div class="mlabel">${label}</div>${arrow('Maus auf den runden Knopf, dann auf ↑')}</div>${NOTE}`}
+const PFI=n=>'img/pferd_'+n+'.webp';
+function mockCostumes(){const L=[['1','stehen'],['2','laufen_01'],['3','laufen_02'],['…',''],['9','laufen_08'],['10','sprung_1_ducken']];
+ return `<div class="sx"><div class="sxtabs"><span>Skripte</span><span class="on">Kostüme</span><span>Klänge</span></div><div class="clist">${L.map(([n,k])=>k?`<div class="cti${n==='1'?' sel':''}"><b>${n}</b><img src="${PFI(k)}" alt=""><span>pferd_${k}</span></div>`:'<div class="cti dots">…</div>').join('')}</div></div>${NOTE}`}
+function mockVar(name){return `<div class="sx sxdlg"><div class="dh">Neue Variable</div><div class="db"><div class="din">${name}</div><label class="dr"><i class="on"></i> Für alle Figuren</label><label class="dr"><i></i> Nur für diese Figur</label><div class="dbt"><span>Abbrechen</span><span class="ok">OK</span></div></div></div>${NOTE}`}
+function keys(k){const K={l:'←',r:'→',u:'↑',L:'L'};return '<div class="keys">'+k.split('').map(c=>`<span class="key">${K[c]}</span>`).join('')+'</div>'}
+/* Bühne: Koordinaten wie in Scratch (480 × 360) */
+function stage(o){const pos=(x,y)=>`left:${(x+240)/4.8}%;top:${(180-y)/3.6}%`;
+ let h=`<div class="stage" style="background:${o.sky===false?'#fff':'#8fd3f5'}">`;
+ if(o.sky!==false)h+=`<img class="full" src="img/${o.sky||'weide_himmel'}.webp" alt="">`;
+ (o.layers||[]).forEach(l=>h+=`<img class="full" src="img/${l}.webp" alt=""${o.shift?` style="left:${o.shift}%"`:''}>`);
+ if(o.gap)h+=`<div class="gap">Lücke!</div>`;
+ (o.sp||[]).forEach(s=>h+=`<img class="spr" src="${s.src}" alt="" style="${pos(s.x,s.y)};width:${s.w/4.8}%${s.f?';transform:translate(-50%,-50%) scaleX(-1)':''}">`);
+ (o.mon||[]).forEach((m,i)=>h+=`<div class="mon" style="left:${2+i*26}%"><span>${m[0]}</span><b>${m[1]}</b></div>`);
+ if(o.over)h+=`<div class="over">${o.over}</div>`;
+ if(o.arrow)h+=`<div class="sarrow" style="${pos(o.arrow[0],o.arrow[1])}">${o.arrow[2]}</div>`;
+ return h+`</div><p class="mnote">${o.cap||'Vorschau: So ungefähr sieht deine Bühne aus.'}</p>`}
+const PFS=(k,x=-120,y=-85,f)=>({src:PFI(k),x,y,w:135,f});
+const DYN=(k='01_brennt',x=120)=>({src:'img/dynamit_'+k+'.webp',x,y:-115,w:88});
+const ORD=(x,y)=>({src:'img/orden.svg',x,y,w:50});
+function strip2(arr){return '<div class="strip">'+arr.map(s=>`<img src="${s}" alt="">`).join('')+'</div>'}
+
+/* ---------- Inhalte ---------- */
+const MS=[
+{id:'m1',short:'Laufen & Springen',title:'Meilenstein 1: Das Pferd läuft und springt',
+ goal:'Dein Pferd läuft mit den Pfeiltasten und springt.',
+ concepts:['Kostüm','Schleife','falls … dann'],
+ demo:'flip',
+ steps:[
+ {t:'Katze löschen',do:'Öffne Scratch. Lösche die Katze.',pic:mockSprites(),test:'Die Katze ist weg.',
+  tip:'Das ✕ erscheint, wenn die Katze blau umrandet ist.',why:'Wir bauen ein Spiel mit eigener Figur.'},
+ {t:'Pferd hochladen',dl:[['pferd.sprite3','pferd.sprite3'],['pferd_alle_bilder.zip','Einzelbilder (ZIP)',1]],do:'Lade <b>pferd.sprite3</b> mit <b>Figur hochladen</b> hoch. Name und alle Bilder sind schon drin.',pic:mockMenu('Figur hochladen','unten rechts'),test:'Das Pferd ist auf der Bühne.',
+  tip:'Der Knopf ist unten rechts. Erst mit der Maus darüberfahren.',why:'Jetzt hast du deine Spielfigur.'},
+ {t:'Kostüme anschauen',do:'Klicke oben auf <b>Kostüme</b>. Hier sind alle 15 Bilder vom Pferd.',pic:mockCostumes(),test:'Nr. 1 ist stehen. Nr. 2 bis 9 sind laufen.',
+  tip:'Der Knopf ist unten links. Viele Bilder auf einmal: erstes anklicken, <span class="kbd">Shift</span> halten, letztes anklicken.',why:'Eine Figur kann viele Bilder haben. Wir wechseln sie später schnell. Das ist die Animation.'},
+ {t:'Startplatz',do:'Bei der grünen Flagge geht das Pferd an seinen Startplatz.',
+  pal:[FLAG(),S('lo','setze Größe auf (45) %'),S('mo','gehe zu x: (-120) y: (-85)'),S('mo','setze Drehtyp auf [links-rechts]'),S('lo','wechsle zu Kostüm [pferd_stehen]')],
+  pic:stage({sky:false,sp:[PFS('stehen')],arrow:[-120,-30,'x −120 &nbsp; y −85']}),
+  test:'Pferd wegziehen. Flagge klicken. Springt es zurück?',tip:'Hänge alle Blöcke unter die grüne Flagge.',
+  sol:[{s:pferd(3),cap:'Pferd'}],why:'Beim Start wird alles aufgeräumt. So beginnt jedes Spiel gleich.'},
+ {t:'Laufen',do:'Pfeil rechts: Das Pferd geht nach rechts. Pfeil links: nach links.',
+  pal:[C('ct','wiederhole fortlaufend',[]),C('ct','falls <se|Taste [Pfeil nach rechts] gedrückt?>, dann',[]),S('mo','zeige Richtung (90)'),S('mo','ändere x um (6)')],
+  pic:keys('lr'),test:'Erst einmal auf die Bühne klicken. Dann Pfeiltasten drücken.',tip:'Die falls-Blöcke kommen in die Schleife. Für links: Richtung −90 und x um −6.',
+  sol:[{s:pferd(4),cap:'Pferd'}],why:'Die Schleife fragt immer wieder: Ist die Taste gedrückt? Ohne Schleife fragt sie nur einmal.'},
+ {t:'Beine bewegen',do:'Beim Laufen wechselt das Pferd seine Bilder. Ohne Taste steht es.',
+  pal:[C('ct','falls <op|<se|Taste …> oder <se|Taste …>>, dann',[],[]),S('lo','wechsle zum nächsten Kostüm'),C('ct','falls <op|(lo|Kostüm [Nummer]) &gt; (9)>, dann',[]),S('ct','warte (0.05) Sekunden')],
+  pic:strip2(['laufen_01','laufen_02','laufen_03','laufen_04','laufen_05','laufen_06','laufen_07','laufen_08'].map(PFI)),
+  test:'Laufen die Beine? Kommen keine Sprungbilder?',tip:'Schau dir oben das Daumenkino an. Nach Bild 9 geht es zurück zu laufen_01.',
+  sol:[{s:pferd(5),cap:'Pferd'}],why:'Schnelles Umblättern ergibt eine Animation, wie beim Daumenkino.'},
+ {t:'Springen',do:'Pfeil hoch: Das Pferd springt und landet wieder.',
+  pal:[C('ct','falls <se|Taste [Pfeil nach oben] gedrückt?>, dann',[]),C('ct','wiederhole (10) mal',[]),S('mo','ändere y um (12)'),S('mo','ändere y um (-12)')],
+  pic:stage({sky:false,sp:[PFS('sprung_4_hoehepunkt',-60,35)],arrow:[-60,-60,'10 × 12 hoch']}),
+  test:'Landet es genau auf dem Boden?',tip:'Erst 10-mal ein Stück hoch, dann 10-mal ein Stück runter.',
+  sol:[{s:pferd(6),cap:'Pferd'}],why:'10 × 12 hoch und 10 × 12 runter. Also landet das Pferd genau dort, wo es war.'}
+ ],
+ quiz:[
+ {q:'Was passiert ohne <b>wiederhole fortlaufend</b>?',o:['Das Pferd ist schneller.','Das Pferd bewegt sich nicht.','Das Pferd läuft allein.'],a:1,e:'Scratch fragt die Taste dann nur einmal ab.'},
+ {q:'Warum steht da <b>Kostüm Nummer > 9</b>?',o:['Damit keine Sprungbilder beim Laufen kommen.','Weil das Pferd 9 Beine hat.'],a:0,e:'Nach Bild 9 kämen die Sprungbilder.'},
+ {q:'10 × 12 hoch, aber 10 × 10 runter. Was passiert?',o:['Das Pferd schwebt.','Das Pferd fällt durch den Boden.'],a:0,e:'120 hoch, nur 100 runter.'}
+ ],
+ extra:[
+ {lv:'leicht',t:'Sprung-Geräusch',d:'Spiele beim Springen einen Klang ab.'},
+ {lv:'knifflig',t:'Sprung mit Schwerkraft',d:'Ersetze die zwei Schleifen im Sprung hierdurch:',s:[{s:[S('va','setze [Fall-Tempo] auf (15)'),C('ct','wiederhole bis <op|(mo|y-Position) &lt; (-85)>',[S('mo','ändere y um (va|Fall-Tempo)'),S('va','ändere [Fall-Tempo] um (-1)')]),S('mo','setze y auf (-85)')]}]}
+ ]},
+{id:'m2',short:'Welt scrollt',title:'Meilenstein 2: Die Welt zieht vorbei',
+ goal:'Das Pferd bleibt stehen. Die Welt läuft unter ihm durch.',
+ concepts:['Variable','Bühnenbild','Endlos-Trick'],
+ demo:'belt',
+ steps:[
+ {t:'Himmel',dl:[['himmel_weide.png','himmel_weide.png']],do:'Klicke auf <b>Bühne</b>. Lade <b>himmel_weide.png</b> als Bühnenbild hoch.',pic:stage({sp:[PFS('stehen')]}),test:'Hinter dem Pferd ist Himmel.',
+  tip:'Bühne ist ganz rechts unten. Dann Reiter Bühnenbilder.',why:'Der Himmel ist weit weg. Er darf stillstehen.'},
+ {t:'Variable Tempo',do:'Lege eine neue Variable an: <b>Tempo</b>, für alle Figuren.',pic:mockVar('Tempo'),test:'Tempo steht in der Liste der Variablen.',
+  tip:'Bereich Variablen (orange), Knopf Neue Variable.',why:'In Tempo steht, wie schnell die Welt laufen soll.'},
+ {t:'Pferd gibt Tempo an',do:'Im Pferd-Skript: Tausche <b>ändere x um</b> gegen <b>setze Tempo auf</b>.',
+  pic:`<div class="swap">${script([S('mo','ändere x um (6)')])}<span>wird zu</span>${script([S('va','setze [Tempo] auf (-6)')])}</div><div class="swap">${script([S('mo','ändere x um (-6)')])}<span>wird zu</span>${script([S('va','setze [Tempo] auf (6)')])}</div>`,
+  test:'Haken bei Tempo setzen. Pfeil rechts: Es steht −6.',tip:'Ganz oben in die Schleife kommt noch: setze Tempo auf 0.',
+  sol:[{s:pferd('m2',true),cap:'Pferd'}],why:'Läuft das Pferd nach rechts, rutscht die Welt nach links. Darum minus.'},
+ {t:'Boden A',dl:[['boden.sprite3','boden.sprite3'],['boden_weide.png','nur Bild (PNG)',1]],do:'Lade <b>boden.sprite3</b> als Figur hoch. Sie heißt schon <b>Boden A</b>. Neue Variable: <b>Welt-X</b>.',
+  pal:[S('va','ändere [Welt-X] um (va|Tempo)'),S('mo','gehe zu x: (va|Welt-X) y: (0)'),S('lo','gehe zu [hinterster] Ebene')],
+  pic:stage({layers:['weide_vorne'],shift:-30,gap:true,sp:[PFS('laufen_03')]}),
+  test:'Pfeil rechts: Der Boden rutscht. Rechts ist eine Lücke. Das ist okay!',tip:'Der Boden muss nach ganz hinten, sonst verdeckt er das Pferd.',
+  sol:[{s:[FLAG(),N(S('va','setze [Welt-X] auf (0)')),N(S('lo','gehe zu [hinterster] Ebene')),N(C('ct','wiederhole fortlaufend',[S('va','ändere [Welt-X] um (va|Tempo)'),C('ct','falls <op|(va|Welt-X) &lt; (-480)>, dann',[S('va','ändere [Welt-X] um (480)')]),C('ct','falls <op|(va|Welt-X) &gt; (0)>, dann',[S('va','ändere [Welt-X] um (-480)')]),S('mo','gehe zu x: (va|Welt-X) y: (0)')]))],cap:'Boden A'}],
+  why:'Die Bühne ist 480 breit. Ist der Boden 480 weit gerutscht, springt er zurück auf 0.'},
+ {t:'Boden B',do:'Rechtsklick auf Boden A, <b>duplizieren</b>. Name: <b>Boden B</b>. B steht immer 480 rechts von A.',
+  pal:[S('mo','gehe zu x: (op|(va|Welt-X) + (480)) y: (0)')],
+  pic:stage({layers:['weide_vorne'],sp:[PFS('laufen_05')],cap:'Vorschau: Keine Lücke mehr. Schau dir auch oben das Laufband an.'}),
+  test:'Lange nach rechts laufen. Keine Lücke mehr?',tip:'Bei Boden B alle Blöcke mit Welt-X ändern löschen. Nur Boden A ändert Welt-X.',
+  sol:[{s:[FLAG(),S('lo','gehe zu [hinterster] Ebene'),C('ct','wiederhole fortlaufend',[N(S('mo','gehe zu x: (op|(va|Welt-X) + (480)) y: (0)'))])],cap:'Boden B'}],
+  why:'B hängt wie ein Waggon an A. Beide Bilder passen am Rand zusammen. Darum sieht man den Sprung nicht.'}
+ ],
+ quiz:[
+ {q:'Pfeil rechts. Warum ist Tempo <b>−6</b>?',o:['Die Welt muss nach links rutschen.','Das ist ein Fehler.'],a:0,e:'Wie beim Blick aus dem Zugfenster.'},
+ {q:'Warum <b>+ 480</b> bei Boden B?',o:['Die Bühne ist 480 breit.','Das ist eine Glückszahl.'],a:0,e:'So steht B genau neben A.'}
+ ],
+ extra:[
+ {lv:'leicht',t:'Anderer Boden',d:'Im Boden stecken 12 Böden. Klicke bei Boden A auf <b>Kostüme</b> und wähle einen anderen. Bei Boden B dasselbe Bild.',dl:[['mehr_boeden_weide.zip','Einzelbilder (ZIP)',1]]},
+ {lv:'mittel',t:'Hügel dahinter',d:'Hügel A und B wie die Böden bauen, aber mit <b>Tempo / 2</b>. Hügel sind weiter weg und laufen langsamer.',dl:[['huegel.sprite3','huegel.sprite3'],['huegel_und_wolken.zip','Einzelbilder (ZIP)',1]]},
+ {lv:'leicht',t:'Wolke und Sonne',d:'Eine Wolke zieht ganz langsam nach links: ändere x um −0.3. Die Sonne bleibt stehen.',dl:[['wolke.sprite3','wolke.sprite3'],['sonne.sprite3','sonne.sprite3']]}
+ ]},
+{id:'m3',short:'Punkte & Leben',title:'Meilenstein 3: Punkte, Leben und Highscore',
+ goal:'Dein Spiel zählt Punkte und Leben. Bei 0 Leben: Game Over.',
+ concepts:['Variable','Nachricht'],
+ steps:[
+ {t:'Drei Variablen',do:'Neue Variablen: <b>Punkte</b>, <b>Leben</b>, <b>Highscore</b>.',pic:stage({layers:['weide_vorne'],sp:[PFS('stehen')],mon:[['Punkte','0'],['Leben','3'],['Highscore','0']]}),
+  test:'Oben auf der Bühne stehen drei Anzeigen.',tip:'Rechtsklick auf eine Anzeige: große Anzeige.',why:'Eine Variable ist eine Kiste mit Namen. Darin liegt eine Zahl.'},
+ {t:'Startwerte',do:'Klicke auf die <b>Bühne</b>. Beim Start: Punkte 0, Leben 3.',
+  pal:[FLAG(),S('va','setze [Punkte] auf (0)'),S('va','setze [Leben] auf (3)')],
+  test:'Flagge klicken: Punkte 0, Leben 3.',tip:'Den Highscore nicht auf 0 setzen!',
+  sol:[{s:[FLAG(),N(S('va','setze [Punkte] auf (0)')),N(S('va','setze [Leben] auf (3)'))],cap:'Bühne'}],why:'Der Highscore soll bleiben. Sonst ist der Rekord immer weg.'},
+ {t:'Punkte fürs Laufen',do:'Läuft das Pferd nach rechts, gibt es jede halbe Sekunde 1 Punkt.',
+  pal:[C('ct','wiederhole fortlaufend',[]),S('ct','warte (0.5) Sekunden'),C('ct','falls <op|(va|Tempo) &lt; (0)>, dann',[]),S('va','ändere [Punkte] um (1)')],
+  test:'Pfeil rechts: Punkte steigen. Stehen: nichts.',tip:'Läuft das Pferd nach rechts, ist Tempo kleiner als 0.',
+  sol:[{s:[FLAG(),N(C('ct','wiederhole fortlaufend',[S('ct','warte (0.5) Sekunden'),C('ct','falls <op|(va|Tempo) &lt; (0)>, dann',[S('va','ändere [Punkte] um (1)')])]))],cap:'Bühne'}],why:'Das Pferd schreibt Tempo. Die Bühne liest Tempo. So reden Figuren miteinander.'},
+ {t:'Testtaste L',do:'Beim Pferd: Taste <b>L</b> kostet ein Leben. Nur zum Testen!',
+  pal:[H('ev','Wenn Taste [l] gedrückt wird'),S('va','ändere [Leben] um (-1)')],pic:keys('L'),
+  test:'L drücken: Leben werden weniger.',tip:'Der gelbe Startblock „Wenn Taste … gedrückt wird“.',
+  sol:[{s:[N(H('ev','Wenn Taste [l] gedrückt wird')),N(S('va','ändere [Leben] um (-1)'))],cap:'Pferd'}],why:'Erst testen, dann das Dynamit bauen. Später löschst du die Testtaste.'},
+ {t:'Game-Over-Wächter',do:'Bühne: Warte, bis Leben unter 1 ist. Dann sende <b>Game Over</b>.',
+  pal:[S('ct','warte bis <op|(va|Leben) &lt; (1)>'),S('ev','sende [Game Over] an alle')],
+  test:'Noch sieht man nichts. Das kommt im nächsten Schritt.',tip:'Die Nachricht legst du im Block „sende … an alle“ an: Neue Nachricht.',
+  sol:[{s:[FLAG(),N(S('ct','warte bis <op|(va|Leben) &lt; (1)>')),N(S('ev','sende [Game Over] an alle'))],cap:'Bühne'}],why:'Eine Nachricht ist wie eine Klingel. Alle Figuren hören sie.'},
+ {t:'Game-Over-Bild',do:'Male eine neue Figur mit dem Text <b>GAME OVER</b>. Beim Start unsichtbar. Bei der Nachricht: zeigen, Highscore prüfen, stoppen.',
+  pic:stage({layers:['weide_vorne'],sp:[PFS('stehen')],mon:[['Punkte','27'],['Leben','0'],['Highscore','27']],over:'GAME OVER'}),
+  test:'3 × L drücken: Game Over. Steht dein Rekord im Highscore?',tip:'Pinsel-Knopf: Malen. Mit dem T schreibst du Text.',
+  sol:[{s:[FLAG(),N(S('lo','verstecke dich'))],cap:'GameOver'},{s:[N(H('ev','Wenn ich [Game Over] empfange')),N(S('lo','gehe zu [vorderster] Ebene')),N(S('lo','zeige dich')),N(C('ct','falls <op|(va|Punkte) &gt; (va|Highscore)>, dann',[S('va','setze [Highscore] auf (va|Punkte)')])),N(S('ct','stoppe [alles]'))],cap:'GameOver'}],
+  why:'Nur wer besser war, bekommt den Highscore. Er bleibt in deiner .sb3-Datei gespeichert.'}
+ ],
+ quiz:[
+ {q:'<b>setze Punkte auf 1</b> oder <b>ändere Punkte um 1</b>: Was zählt dazu?',o:['setze','ändere'],a:1,e:'„setze“ macht die Zahl genau 1. „ändere“ zählt 1 dazu.'},
+ {q:'Was macht <b>sende Game Over an alle</b>?',o:['Es beendet sofort das Spiel.','Es klingelt. Figuren, die zuhören, reagieren.'],a:1,e:'Erst „Wenn ich … empfange“ tut etwas.'}
+ ],
+ extra:[
+ {lv:'mittel',t:'Herzen statt Zahl',d:'Male 3 Kostüme: 1, 2, 3 Herzen. Wechsle zu Kostüm (Leben).'},
+ {lv:'leicht',t:'Rekord-Jubel',d:'Bei neuem Highscore: sage „Neuer Rekord!“.'}
+ ]},
+{id:'m4',short:'Sammeln & Ausweichen',title:'Meilenstein 4: Orden sammeln, Dynamit ausweichen',
+ goal:'Orden bringen Punkte. Dynamit kostet ein Leben.',
+ concepts:['Klon','Zufall','Berührung'],
+ steps:[
+ {t:'Orden',dl:[['orden.sprite3','orden.sprite3'],['orden.png','nur Bild (PNG)',1]],do:'Lade <b>orden.sprite3</b> als Figur hoch. Sie heißt schon <b>Orden</b>.',pic:`<div class="bigpic"><img src="img/orden.svg" alt="Orden" style="width:120px"></div>`,
+  test:'Der Orden ist auf der Bühne.',tip:'Du kannst auch selbst einen Orden malen oder einen Stern aus der Bibliothek nehmen.',why:'Jedes Bild geht. Das Skript bleibt gleich.'},
+ {t:'Orden-Fabrik',do:'Der Orden versteckt sich und macht alle 1 bis 3 Sekunden einen Klon.',
+  pal:[S('lo','verstecke dich'),S('ct','warte (op|Zufallszahl von (1) bis (3)) Sekunden'),S('ct','erzeuge Klon von [mir selbst]')],
+  test:'Noch siehst du nichts. Weiter!',tip:'Nur Klone machen, wenn Tempo kleiner als 0 ist.',
+  sol:[{s:[FLAG(),N(S('lo','verstecke dich')),N(S('lo','setze Größe auf (50) %')),N(C('ct','wiederhole fortlaufend',[S('ct','warte (op|Zufallszahl von (1) bis (3)) Sekunden'),C('ct','falls <op|(va|Tempo) &lt; (0)>, dann',[S('ct','erzeuge Klon von [mir selbst]')])]))],cap:'Orden'}],
+  why:'Ein Klon ist eine Kopie. Das Original ist nur die Fabrik.'},
+ {t:'Orden-Klon',do:'Der Klon erscheint rechts, wandert mit der Welt und gibt 5 Punkte, wenn das Pferd ihn berührt.',
+  pal:[H('ct','Wenn ich als Klon entstehe'),S('mo','ändere x um (va|Tempo)'),C('ct','falls <se|wird [Pferd] berührt?>, dann',[]),S('ct','lösche diesen Klon')],
+  pic:stage({layers:['weide_vorne'],sp:[PFS('laufen_02'),ORD(40,-40),ORD(160,10)],mon:[['Punkte','15']]}),
+  test:'Kannst du Orden sammeln?',tip:'Der Klon bewegt sich wie der Boden: ändere x um Tempo.',
+  sol:[{s:[N(H('ct','Wenn ich als Klon entstehe')),N(S('mo','gehe zu x: (230) y: (op|Zufallszahl von (-80) bis (30))')),N(S('lo','zeige dich')),N(C('ct',wiederBis,[S('mo','ändere x um (va|Tempo)'),C('ct','falls <se|wird [Pferd] berührt?>, dann',[S('va','ändere [Punkte] um (5)'),S('ct','lösche diesen Klon')])])),N(S('ct','lösche diesen Klon'))],cap:'Orden'}],
+  why:'Klone müssen gelöscht werden. Sonst wird das Spiel langsam.'},
+ {t:'Dynamit-Fabrik',dl:[['dynamit.sprite3','dynamit.sprite3'],['dynamit_alle_bilder.zip','Einzelbilder (ZIP)',1]],do:'Lade <b>dynamit.sprite3</b> als Figur hoch. Alle 13 Bilder sind schon drin. Baue die Fabrik wie beim Orden.',pic:strip2(['00_bereit','01_brennt','02_brennt','03_brennt','04_brennt','05_brennt','06_brennt','07_blitz','08_explosion_klein','09_explosion_gross','10_feuerball','11_rauch','12_rauchschwaden'].map(n=>'img/dynamit_'+n+'.webp')),
+  test:'Kostüm 1 ist dynamit_00_bereit.',tip:'Ziehe das Fabrik-Skript vom Orden auf das Dynamit. Größe 20 %, warte 2 bis 4.',
+  sol:[{s:[FLAG(),N(S('lo','verstecke dich')),N(S('lo','setze Größe auf (20) %')),N(C('ct','wiederhole fortlaufend',[S('ct','warte (op|Zufallszahl von (2) bis (4)) Sekunden'),C('ct','falls <op|(va|Tempo) &lt; (0)>, dann',[S('ct','erzeuge Klon von [mir selbst]')])]))],cap:'Dynamit'}],
+  why:'Gleiches Muster wie beim Orden. Einmal verstanden, oft benutzt.'},
+ {t:'Dynamit wandert',do:'Der Klon steht auf dem Weg, wandert mit und die Lunte brennt.',
+  pal:[S('lo','wechsle zum nächsten Kostüm'),C('ct','falls <op|(lo|Kostüm [Nummer]) &gt; (7)>, dann',[])],
+  pic:stage({layers:['weide_vorne'],sp:[PFS('laufen_04'),DYN()]}),
+  test:'Steht das Dynamit auf dem Weg? Flackert die Lunte?',tip:'Wie die Pferde-Beine: nach Bild 7 zurück zu dynamit_01_brennt.',
+  sol:[{s:[N(H('ct','Wenn ich als Klon entstehe')),N(S('lo','wechsle zu Kostüm [dynamit_00_bereit]')),N(S('mo','gehe zu x: (230) y: (-115)')),N(S('lo','zeige dich')),N(C('ct',wiederBis,[S('mo','ändere x um (va|Tempo)'),S('lo','wechsle zum nächsten Kostüm'),C('ct','falls <op|(lo|Kostüm [Nummer]) &gt; (7)>, dann',[S('lo','wechsle zu Kostüm [dynamit_01_brennt]')])])),N(S('ct','lösche diesen Klon'))],cap:'Dynamit'}],
+  why:'Derselbe Kreislauf wie beim Laufen in Meilenstein 1.'},
+ {t:'Bumm!',do:'Berührt das Pferd das Dynamit: 1 Leben weg, Explosion, Klon weg. Lösche die Testtaste L.',
+  pal:[C('ct','falls <se|wird [Pferd] berührt?>, dann',[]),S('va','ändere [Leben] um (-1)'),C('ct','wiederhole (5) mal',[]),S('lo','wechsle zum nächsten Kostüm')],
+  pic:stage({layers:['weide_vorne'],sp:[PFS('sprung_4_hoehepunkt',40,30),DYN('09_explosion_gross',150)],mon:[['Leben','2']]}),
+  test:'Gegen Dynamit laufen: Explosion. Drüberspringen: nichts.',tip:'Der neue falls-Block kommt in die Schleife des Dynamit-Klons.',
+  sol:[{s:[H('ct','Wenn ich als Klon entstehe'),S('lo','wechsle zu Kostüm [dynamit_00_bereit]'),S('mo','gehe zu x: (230) y: (-115)'),S('lo','zeige dich'),C('ct',wiederBis,[S('mo','ändere x um (va|Tempo)'),S('lo','wechsle zum nächsten Kostüm'),C('ct','falls <op|(lo|Kostüm [Nummer]) &gt; (7)>, dann',[S('lo','wechsle zu Kostüm [dynamit_01_brennt]')]),N(C('ct','falls <se|wird [Pferd] berührt?>, dann',[S('va','ändere [Leben] um (-1)'),S('lo','wechsle zu Kostüm [dynamit_07_blitz]'),C('ct','wiederhole (5) mal',[S('ct','warte (0.06) Sekunden'),S('lo','wechsle zum nächsten Kostüm')]),S('ct','lösche diesen Klon')]))]),S('ct','lösche diesen Klon')],cap:'Dynamit'}],
+  why:'Der Klon wird nach dem Treffer gelöscht. Darum kostet er nur 1 Leben.'}
+ ],
+ quiz:[
+ {q:'Warum ist das Original versteckt?',o:['Es ist nur die Fabrik.','Es ist kaputt.'],a:0,e:'Sichtbar sind nur die Klone.'},
+ {q:'Was passiert ohne <b>lösche diesen Klon</b>?',o:['Nichts.','Das Spiel wird langsam.'],a:1,e:'Scratch schafft höchstens 300 Klone.'}
+ ],
+ extra:[
+ {lv:'leicht',t:'Geräusche',d:'Klang beim Sammeln und bei der Explosion.'},
+ {lv:'mittel',t:'Super-Orden',d:'Ein goldenes Herz gibt 1 Leben zurück.'},
+ {lv:'knifflig',t:'Immer schwerer',d:'Je mehr Punkte, desto öfter kommt Dynamit.'}
+ ]},
+{id:'m5',short:'Eigene Level',title:'Meilenstein 5: Eigene Level',
+ goal:'Ab 50 Punkten kommt Level 2 mit neuer Welt. Dann erfindest du eigene Level.',
+ concepts:['Nachricht','Planen','Testen'],
+ planner:true,
+ steps:[
+ {t:'Levelwechsel',do:'Neue Variable <b>Level</b>. Bühne: Ab 50 Punkten Level 2 und Nachricht <b>Level 2</b>.',
+  pal:[S('ct','warte bis <op|(va|Punkte) &gt; (49)>'),S('va','setze [Level] auf (2)'),S('ev','sende [Level 2] an alle')],
+  test:'Zum Testen 49 kurz auf 5 setzen.',tip:'Gleiches Muster wie Game Over.',
+  sol:[{s:[N(FLAG()),N(S('va','setze [Level] auf (1)')),N(S('ct','warte bis <op|(va|Punkte) &gt; (49)>')),N(S('va','setze [Level] auf (2)')),N(S('ev','sende [Level 2] an alle'))],cap:'Bühne'}],why:'Die Nachricht ist der Startschuss für Level 2.'},
+ {t:'Neue Welt',dl:[['himmel_fantasie.png','himmel_fantasie.png']],do:'Lade <b>himmel_fantasie.png</b> in die Bühne. Boden A und B haben <b>boden_fantasie</b> schon als Kostüm. Bei Level 2 wechseln alle.',
+  pal:[H('ev','Wenn ich [Level 2] empfange'),S('lo','wechsle zu Bühnenbild [himmel_fantasie]'),S('lo','wechsle zu Kostüm [boden_fantasie]')],
+  pic:stage({sky:'fant_himmel',layers:['fant_vorne'],sp:[PFS('laufen_02')]}),
+  test:'Level 2: Ist alles neu? Nach der Flagge wieder Weide?',tip:'Beim Start wieder himmel_weide und boden_weide anziehen!',
+  sol:[{s:[N(H('ev','Wenn ich [Level 2] empfange')),N(S('lo','wechsle zu Bühnenbild [himmel_fantasie]'))],cap:'Bühne'},{s:[N(H('ev','Wenn ich [Level 2] empfange')),N(S('lo','wechsle zu Kostüm [boden_fantasie]'))],cap:'Boden A und B'}],
+  why:'Jede Figur entscheidet selbst, was sie bei der Nachricht tut.'},
+ {t:'Schneller',do:'Bei Level 2 läuft die Welt schneller: Tempo −9 statt −6.',
+  pal:[H('ev','Wenn ich [Level 2] empfange'),S('va','setze [Schritt] auf (9)'),S('va','setze [Tempo] auf (op|(0) - (va|Schritt))')],
+  test:'Rasen in Level 2 auch Orden und Dynamit?',tip:'Neue Variable Schritt. Beim Start 6.',
+  sol:[{s:[N(H('ev','Wenn ich [Level 2] empfange')),N(S('va','setze [Schritt] auf (9)'))],cap:'Pferd'},{s:[C('ct','falls <se|Taste [Pfeil nach rechts] gedrückt?>, dann',[S('mo','zeige Richtung (90)'),N(S('va','setze [Tempo] auf (op|(0) - (va|Schritt))'))])],cap:'Pferd, in der Schleife'}],
+  why:'Alle nutzen Tempo. Eine Zahl ändern, alles wird schneller.'},
+ {t:'Dein eigenes Level',dl:[['insel.sprite3','insel.sprite3'],['huegel.sprite3','huegel.sprite3'],['sonne.sprite3','sonne.sprite3'],['mehr_fantasiewelt.zip','Einzelbilder (ZIP)',1]],do:'Plane unten ein Level 3 und baue es. Lass jemanden testen.',pic:`<div class="bigpic"><img src="img/fantasie.webp" alt="Fantasiewelt" style="width:100%;border-radius:10px"></div>`,
+  test:'Was sagt dein Tester? Was änderst du?',tip:'Klein anfangen: erst neue Welt, dann neue Gefahr.',why:'Planen, bauen, testen, verbessern. So arbeiten echte Spieleentwickler.'}
+ ],
+ quiz:[
+ {q:'Warum ziehen alle beim Start wieder die Weide an?',o:['Sonst beginnt das Spiel in Level 2.','Sonst stürzt Scratch ab.'],a:0,e:'Scratch merkt sich das letzte Bild.'}
+ ],
+ ideas:[
+ {lv:'leicht',t:'Nacht-Level',d:'setze Effekt Helligkeit auf −40.'},
+ {lv:'mittel',t:'Ziel-Flagge',d:'Ab 150 Punkten: Flagge berühren, gewonnen!'},
+ {lv:'mittel',t:'Fallende Steine',d:'Klone fallen von oben.'},
+ {lv:'knifflig',t:'Doppelsprung',d:'In der Luft noch einmal springen.'},
+ {lv:'knifflig',t:'Boss',d:'Ein großer Gegner wirft Dynamit.'},
+ {lv:'kreativ',t:'Eigene Figur',d:'In der <a href="#werkstatt">Kreativ-Werkstatt</a> erfinden.'}
+ ]}
+];
+
+const FAQ=[
+{g:'Allgemein',p:'Mein Projekt ist weg!',c:['Ohne Konto speichert Scratch nicht automatisch.','Schau im Ordner „Downloads“, ob dort eine .sb3-Datei liegt.','Gewöhne dir an: Datei → Auf deinem Computer speichern, am Ende jeder Stunde.']},
+{g:'Allgemein',p:'Mein Skript macht gar nichts.',c:['Steht oben ein Startblock (z. B. Wenn ⚑ angeklickt wird)?','Sind alle Blöcke eingerastet? Ziehe am Startblock: Kommt alles mit?','Hast du das Skript bei der richtigen Figur gebaut? Die ausgewählte Figur ist unten rechts blau umrandet.']},
+{g:'Allgemein',p:'Die Tasten funktionieren nicht.',c:['Klicke nach dem Start einmal auf die Bühne. Sonst „hört“ Scratch die Tastatur nicht.','Stimmt die Taste im Auswahlfeld (Pfeil nach rechts, nicht Leertaste)?']},
+{g:'Meilenstein 1',p:'Mein Pferd läuft nicht.',c:['Ist eine wiederhole-fortlaufend-Schleife um die falls-Blöcke?','Steht im Block ändere x um eine Zahl, die nicht 0 ist?','Siehe auch: Die Tasten funktionieren nicht.']},
+{g:'Meilenstein 1',p:'Mein Pferd steht auf dem Kopf.',c:['Im Startskript fehlt setze Drehtyp auf links-rechts.']},
+{g:'Meilenstein 1',p:'Beim Laufen tauchen Sprungbilder auf oder das Pferd flackert.',c:['Prüfe im Kostüme-Reiter die Reihenfolge: 1 stehen, 2 bis 9 laufen_01 bis laufen_08.','Steht in falls Kostüm Nummer > 9 wirklich 9?']},
+{g:'Meilenstein 1',p:'Die Beine zappeln viel zu schnell oder zu langsam.',c:['Ändere die Zahl in warte … Sekunden. Größer = langsamer.']},
+{g:'Meilenstein 1',p:'Nach dem Sprung schwebt das Pferd oder steckt im Boden.',c:['Hoch und runter müssen gleich viel sein: 10 mal 12 und 10 mal −12.','Hast du ↑ während des Sprungs nochmal gedrückt? Das ist okay, der Sprung wird erst fertig.']},
+{g:'Meilenstein 1',p:'Das Pferd ist riesig oder winzig.',c:['Ändere die Zahl in setze Größe auf … %. 45 ist ein guter Start.']},
+{g:'Meilenstein 2',p:'Der Boden bewegt sich nicht.',c:['Ändert das Pferd die Variable Tempo? Setze das Häkchen und schau zu.','Heißen die Variablen überall genau gleich (Tempo, nicht tempo)?','Wurden Tempo und Welt-X „für alle Figuren“ angelegt?']},
+{g:'Meilenstein 2',p:'Der Boden läuft in die falsche Richtung.',c:['Beim Pfeil nach rechts muss Tempo −6 sein (mit Minus).']},
+{g:'Meilenstein 2',p:'Im Boden ist eine Lücke.',c:['Gibt es Boden B? Steht dort Welt-X + 480?','Haben beide Böden die Größe 100 %?','Hast du ein Bild aus weide_ebenen/vordergrund genommen (960 × 720)?']},
+{g:'Meilenstein 2',p:'Die Welt rast viel zu schnell.',c:['Nur Boden A darf Welt-X ändern. Lösche bei Boden B die Blöcke mit ändere Welt-X.']},
+{g:'Meilenstein 2',p:'Das Pferd ist hinter dem Boden verschwunden.',c:['Beide Böden brauchen gehe zu hinterster Ebene.','Oder: Gib dem Pferd im Startskript gehe zu vorderster Ebene.']},
+{g:'Meilenstein 2',p:'Am Bühnenrand flackert manchmal ein schmaler Streifen.',c:['Scratch lässt Figuren nie ganz aus der Bühne heraus. Ein kleines Stück bleibt immer sichtbar.','Profi-Lösung für Boden B in der Schleife: falls Welt-X > −15, dann verstecke dich, sonst zeige dich.','Für Boden A: falls Welt-X < −465, dann verstecke dich, sonst zeige dich.']},
+{g:'Meilenstein 3',p:'Die Punkte zählen nicht richtig.',c:['Verwechselt? setze … auf macht die Zahl genau so. ändere … um zählt dazu.','Bekommt nur die Bühne Punkte für die Strecke? Nicht zusätzlich das Pferd?']},
+{g:'Meilenstein 3',p:'Der Highscore ist immer 0 oder wird gelöscht.',c:['Steht irgendwo setze Highscore auf 0 im Startskript? Löschen!','Steht die Highscore-Prüfung vor stoppe alles?','Steht dort Punkte > Highscore (und nicht andersherum)?']},
+{g:'Meilenstein 3',p:'Game Over kommt nicht.',c:['Gibt es das Wächter-Skript auf der Bühne (warte bis Leben < 1)?','Heißt die Nachricht beim Senden und Empfangen genau gleich?']},
+{g:'Meilenstein 3',p:'Der Game-Over-Bildschirm ist schon beim Start zu sehen.',c:['Die GameOver-Figur braucht: Wenn ⚑ angeklickt wird → verstecke dich.']},
+{g:'Meilenstein 4',p:'Es erscheinen keine Orden.',c:['Läufst du nach rechts? Nur dann werden Klone erzeugt.','Hat das Klon-Skript den Block zeige dich?','Steht im Klon-Skript gehe zu x: 230?']},
+{g:'Meilenstein 4',p:'Orden oder Dynamit kleben am Rand.',c:['Am Ende des Klon-Skripts fehlt lösche diesen Klon.','Stimmt die Bedingung in wiederhole bis (x < −225 oder x > 235)?']},
+{g:'Meilenstein 4',p:'Das Spiel wird immer langsamer.',c:['Klone werden nicht gelöscht. Prüfe jeden Weg durch das Klon-Skript: Endet er mit lösche diesen Klon?']},
+{g:'Meilenstein 4',p:'Ein Dynamit zieht mehrere Leben ab.',c:['Steht lösche diesen Klon am Ende des falls-wird-Pferd-berührt-Blocks?','Hast du die Testtaste L noch und drückst sie aus Versehen?']},
+{g:'Meilenstein 4',p:'Das Pferd kommt nicht über das Dynamit.',c:['Mach das Dynamit kleiner (setze Größe) oder den Sprung höher (z. B. 12 mal 12 hoch und 12 mal −12 runter).']},
+{g:'Meilenstein 5',p:'Das Spiel startet in Level 2.',c:['Jedes Startskript muss das Level-1-Aussehen wieder herstellen: Bühnenbild, Boden-Kostüme, setze Level auf 1, setze Schritt auf 6.']},
+{g:'Meilenstein 5',p:'Beim Levelwechsel ändert sich nur ein Boden.',c:['Boden A und Boden B brauchen beide das Skript Wenn ich Level 2 empfange.','Heißen die Kostüme in beiden Böden genau gleich?']}
+];
+
+/* ---------- State ---------- */
+const KEY='jr-heft-v1';
+let st={};try{st=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+st.done=st.done||{};st.fig=st.fig||{};st.plan=st.plan||{};st.quiz=st.quiz||{};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const $=s=>document.querySelector(s);
+const total=m=>m.steps.length;
+const cnt=m=>m.steps.filter((_,i)=>st.done[m.id+'-'+i]).length;
+
+/* ---------- Render milestones ---------- */
+function pal(list){return '<div class="code"><div class="pal">'+list.map(b=>'<div class="scr">'+blk(b)+'</div>').join('')+'</div></div>'}
+function dlHtml(list){return '<div class="dls">'+list.map(([f,l,alt])=>`<a class="dlb${alt?' alt':''}" href="dl/${f}" download>⬇ ${l}</a>`).join('')+'</div>'+(list.some(x=>/\.sprite3$/.test(x[0]))?'<p class="small">.sprite3 in Scratch mit <b>Figur hochladen</b> öffnen. Nicht entpacken!</p>':'')}
+function stepHtml(m,s,i){const id=m.id+'-'+i,d=st.done[id];
+ return `<article class="step${d?' done':''}" id="st-${id}"><div class="sg"><div>
+ <h3><b>${i+1}</b><span>${s.t}</span></h3>
+ <p class="do">${s.do}</p>
+ ${s.dl?dlHtml(s.dl):''}
+ ${s.pal?`<p class="need">Diese Blöcke brauchst du:</p>${pal(s.pal)}`:''}
+ <p class="test">${s.test}</p>
+ <div class="helps"><button data-h="tip" data-id="${id}">Tipp</button>${s.sol?`<button data-h="sol" data-id="${id}" disabled>Lösung</button>`:`<button data-h="why" data-id="${id}" disabled>Warum?</button>`}</div>
+ <div class="hp" data-p="tip" hidden>${s.tip}</div>
+ ${s.sol?`<div class="hp" data-p="sol" hidden>${scripts(s.sol)}<p class="small"><span class="newtag">pink</span> = neu</p></div>`:''}
+ <div class="why" data-p="why" hidden><b>Warum?</b> ${s.why}</div>
+ <div class="ctrl"><label class="chk"><input type="checkbox" data-done="${id}" ${d?'checked':''}> Geschafft!</label><label class="chk stuck"><input type="checkbox" data-stuck="${id}" ${st.stuck===id?'checked':''}> Ich stecke fest</label></div>
+ </div>${s.pic?`<div class="pic">${s.pic}</div>`:''}</div></article>`}
+
+function demoHtml(k){
+ if(k==='flip')return `<div class="demo"><h3>Daumenkino</h3>
+  <div class="flip"><div class="pic"><img id="flipImg" src="img/pferd_stehen.webp" alt="Pferd, aktuelles Kostüm"></div>
+  <div style="flex:1;min-width:220px"><p class="readout" id="flipNr">Kostüm 1: pferd_stehen</p>
+  <div class="ctrl"><button id="flipPlay" class="go">Abspielen</button><button id="flipStep">Ein Bild weiter</button></div>
+  <label for="flipSpeed">Bilder pro Sekunde: <span id="flipFps">8</span></label><input type="range" id="flipSpeed" min="1" max="30" value="8">
+  <label class="chk"><input type="checkbox" id="flipAll"> Alle 15</label>
+  <p class="small">Schalte „Alle 15“ ein. Was passiert nach Bild 9?</p></div></div></div>`;
+ if(k==='belt')return `<div class="demo"><h3>Das Laufband</h3>
+  <div class="belt" id="belt"><div class="tile" id="tA"><span>Boden A</span></div><div class="tile b" id="tB"><span>Boden B</span></div><div class="win" id="win"><em>Das sieht der Spieler (Bühne)</em></div><img class="ph" id="beltH" src="img/pferd_laufen_01.webp" alt="Pferd"></div>
+  <div class="ctrl" style="margin-top:10px"><button id="beltPlay" class="go">Pferd läuft (→)</button><button id="beltStop">Stopp</button><label class="chk" style="margin:0"><input type="checkbox" id="beltOnlyA"> Nur Boden A</label></div>
+  <p class="readout">Welt-X = <span id="beltX">0</span></p>
+  <p class="small">Bei −480 springt Welt-X zurück. Siehst du das im Fenster?</p></div>`;
+ return ''}
+
+function plannerHtml(){const f=[['p-name','Name des Levels','z. B. Vulkan-Chaos'],['p-world','Welt / Hintergrund','Fantasiewelt mit Vulkan'],['p-start','Ab wie vielen Punkten?','120'],['p-danger','Neue Gefahr','Feuerbälle fallen von oben'],['p-item','Neues Sammelobjekt','Kristalle, 10 Punkte'],['p-rule','Neue Regel oder Besonderheit','Alles ist dunkler, Pferd ist schneller']];
+ return `<div class="card" style="margin-top:28px"><h3>Level-Planer</h3><p class="small">Wird in diesem Browser gespeichert.</p><div class="grid2">${f.map(([id,l,p])=>`<div><label for="${id}">${l}</label><input id="${id}" data-plan="${id}" placeholder="${p}"></div>`).join('')}</div>
+ <label for="p-how">Wie baue ich das? Welche Figuren und Nachrichten brauche ich?</label><textarea id="p-how" data-plan="p-how" placeholder="Neue Figur Feuerball mit Klon-Fabrik wie beim Dynamit. Nachricht Level 3."></textarea></div>`}
+
+function renderM(idx){const m=MS[idx],el=$('#v-'+m.id);
+ el.innerHTML=`<div class="wrap">
+ <div class="mhead"><div><h2>${m.title}</h2><p class="goal">${m.goal}</p>
+ <div class="concepts">${m.concepts.map(c=>'<span>'+c+'</span>').join('')}</div>
+ <div class="pbar"><i id="pb-${m.id}"></i></div><p class="small" id="pt-${m.id}"></p></div>
+ <div>${m.demo?demoHtml(m.demo):''}</div></div>
+ <div class="steps">${m.steps.map((s,i)=>stepHtml(m,s,i)).join('')}</div>
+ ${m.planner?plannerHtml():''}
+ <h2 style="margin-top:40px">Denkfragen</h2><div class="quiz">${m.quiz.map((q,i)=>`<div class="q" data-q="${m.id}-${i}"><p><b>${i+1}.</b> ${q.q}</p><div class="opts">${q.o.map((o,j)=>`<button data-qa="${j}">${o}</button>`).join('')}</div><p class="fb" hidden></p></div>`).join('')}</div>
+ ${m.extra?`<h2 style="margin-top:40px">Für Schnelle</h2><div class="ideas">${m.extra.map(x=>`<div class="idea"><span class="lvl">${x.lv}</span><h3>${x.t}</h3><p>${x.d}</p>${x.dl?dlHtml(x.dl):''}${x.s?scripts(x.s):''}</div>`).join('')}</div>`:''}
+ ${m.ideas?`<h2 style="margin-top:40px">Ideen für deine Level</h2><div class="ideas">${m.ideas.map(x=>`<div class="idea"><span class="lvl">${x.lv}</span><h3>${x.t}</h3><p>${x.d}</p></div>`).join('')}</div>`:''}
+ <div class="ctrl" style="margin-top:32px">${idx>0?`<a class="btn" href="#${MS[idx-1].id}">← ${MS[idx-1].short}</a>`:''}${idx<MS.length-1?`<a class="btn" href="#${MS[idx+1].id}" style="background:var(--grass);color:#fff;border-color:var(--grass)">Weiter: ${MS[idx+1].short} →</a>`:`<a class="btn" href="#werkstatt">Weiter: Kreativ-Werkstatt →</a>`}</div>
+ </div>`;
+ el.querySelectorAll('[data-plan]').forEach(i=>{i.value=st.plan[i.dataset.plan]||'';i.addEventListener('input',()=>{st.plan[i.dataset.plan]=i.value;save()})});
+ el.querySelectorAll('.q').forEach(q=>{const a=st.quiz[q.dataset.q];if(a!==undefined)answer(q,a)});
+}
+MS.forEach((_,i)=>renderM(i));
+
+function answer(q,j){const [mid,qi]=q.dataset.q.split('-');const Q=MS.find(m=>m.id===mid).quiz[+qi];
+ q.querySelectorAll('[data-qa]').forEach(b=>{b.classList.remove('ok','no');if(+b.dataset.qa===Q.a&&j===Q.a)b.classList.add('ok');if(+b.dataset.qa===j&&j!==Q.a)b.classList.add('no')});
+ const fb=q.querySelector('.fb');fb.hidden=false;fb.innerHTML=(j===Q.a?'Richtig! ':'Noch nicht. Überleg nochmal. ')+(j===Q.a?Q.e:'')}
+
+/* ---------- Nav & progress ---------- */
+const VIEWS=[['start','Start'],...MS.map(m=>[m.id,m.id.replace('m','')+' '+m.short]),['werkstatt','Eigene Ideen'],['fehler','Hilfe'],['lehrkraft','Lehrkraft']];
+function nav(){$('#nav').innerHTML=VIEWS.map(([id,l])=>{const m=MS.find(x=>x.id===id);return `<a href="#${id}" data-v="${id}">${l}${m?`<span class="mini"><i style="width:${cnt(m)/total(m)*100}%"></i></span>`:''}</a>`}).join('')}
+function progress(){nav();route();
+ MS.forEach(m=>{const p=$('#pb-'+m.id);if(p){p.style.width=cnt(m)/total(m)*100+'%';$('#pt-'+m.id).textContent=cnt(m)+' von '+total(m)+' Schritten geschafft'}});
+ $('#overview').innerHTML=MS.map(m=>`<div style="margin:6px 0"><a href="#${m.id}"><b>${m.title.split(':')[0]}</b></a> · ${m.short}<div class="pbar"><i style="width:${cnt(m)/total(m)*100}%"></i></div></div>`).join('')}
+function route(){let h=(location.hash||'#start').slice(1);if(h==='figur')h='werkstatt';if(h==='uebersicht')h='lehrkraft';const v=VIEWS.some(x=>x[0]===h)?h:'start';
+ document.querySelectorAll('section.view').forEach(s=>s.hidden=s.dataset.view!==v);
+ document.querySelectorAll('#nav a').forEach(a=>{if(a.dataset.v===v){a.setAttribute('aria-current','page')}else a.removeAttribute('aria-current')});
+ const cur=$('#nav a[aria-current]');if(cur)cur.scrollIntoView({block:'nearest',inline:'nearest'})}
+let lastV=null;
+window.addEventListener('hashchange',()=>{route();const v=(location.hash||'#start').slice(1);if(v!==lastV){lastV=v;const n=$('nav');window.scrollTo({top:n.offsetTop,behavior:'auto'})}});
+
+/* ---------- Events ---------- */
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-h]');
+ if(b){const art=b.closest('.step'),h=b.dataset.h;const p=art.querySelector('[data-p="'+h+'"]');const open=p.hidden;p.hidden=!open;
+  if(h==='sol'||h==='why'){art.querySelector('[data-p="why"]').hidden=!open}
+  const btns=[...art.querySelectorAll('[data-h]')];const k=btns.indexOf(b);if(btns[k+1])btns[k+1].disabled=false;return}
+ const qa=e.target.closest('[data-qa]');
+ if(qa){const q=qa.closest('.q');const j=+qa.dataset.qa;st.quiz[q.dataset.q]=j;save();answer(q,j);return}
+});
+document.addEventListener('change',e=>{const sk=e.target.closest('[data-stuck]');if(sk){st.stuck=sk.checked?sk.dataset.stuck:null;document.querySelectorAll('[data-stuck]').forEach(x=>{if(x!==sk)x.checked=false});save();return}
+ const c=e.target.closest('[data-done]');if(c){if(c.checked&&st.stuck===c.dataset.done){st.stuck=null;const x=document.querySelector('[data-stuck="'+c.dataset.done+'"]');if(x)x.checked=false}st.done[c.dataset.done]=c.checked;save();c.closest('.step').classList.toggle('done',c.checked);progress()}});
+
+const name=$('#pname');name.value=st.name||'';name.addEventListener('input',()=>{st.name=name.value;save()});
+function copyText(t,msgEl){const ok=()=>msgEl.textContent='Kopiert! Jetzt einfügen (Strg + V).';
+ try{navigator.clipboard.writeText(t).then(ok,()=>fallback())}catch(e){fallback()}
+ function fallback(){const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');ok()}catch(_){msgEl.textContent='Kopieren ging nicht. Markiere den Text und kopiere ihn selbst.'}ta.remove()}}
+const kurs=$('#pkurs');kurs.value=st.kurs||'';kurs.addEventListener('input',()=>{st.kurs=kurs.value;save()});
+function today(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function mkCode(){const o={v:1,n:(st.name||'').trim(),k:(st.kurs||'').trim(),d:MS.map(m=>m.steps.reduce((a,_,i)=>a+(st.done[m.id+'-'+i]?1<<i:0),0)),q:MS.map(m=>m.quiz.filter((Q,i)=>st.quiz[m.id+'-'+i]===Q.a).length),s:st.stuck||'',t:today()};
+ return 'JR1-'+btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+$('#copyProg').addEventListener('click',()=>{if(!(st.name||'').trim()){$('#progMsg').textContent='Trage zuerst deinen Vornamen ein.';name.focus();return}
+ const c=mkCode();const o=$('#codeOut');o.hidden=false;o.textContent=c;copyText(c,$('#progMsg'))});
+let resetArmed=false;
+$('#resetProg').addEventListener('click',e=>{if(!resetArmed){resetArmed=true;e.target.textContent='Wirklich alles löschen?';setTimeout(()=>{resetArmed=false;e.target.textContent='Alles zurücksetzen'},4000);return}
+ st={done:{},fig:{},plan:{},quiz:{}};save();location.reload()});
+
+/* Werkstatt */
+const WS={
+ figur:{l:'Spielfigur',f:[
+  ['name','Wie heißt deine Figur?','t','z. B. Turbo-Igel'],
+  ['wesen','Was für ein Wesen ist sie?','t','Tier, Roboter, Mensch, Fantasiewesen …'],
+  ['aussehen','Wie sieht sie aus? Farben, Kleidung, Besonderheiten','a','z. B. blauer Igel mit roten Turnschuhen und Sonnenbrille'],
+  ['bewegung','Wie bewegt sie sich?','s',['läuft auf zwei Beinen','läuft auf vier Beinen','hüpft','rollt','fliegt oder schwebt']],
+  ['charakter','Wie ist sie drauf?','t','lustig, mutig, frech, schüchtern …'],
+  ['extra','Zusätzliche Bilder','c',['getroffen','jubeln','ducken']]],
+  tips:['Die Figur schaut nach <b>rechts</b>. Zeichne sie von der Seite.','Einfache Formen, dicke dunkle Umrisse, höchstens 4 bis 5 Farben.','Ein besonderes Merkmal macht sie unverwechselbar: Mütze, Schal, Hörner, Brille.','Viele Arme, lange Umhänge oder Haare, die wehen, sind schwer zu animieren. Einfach ist besser.'],
+  make:'15 Bilder wie beim Pferd: stehen, 8× laufen, 6× springen'},
+ welt:{l:'Welt (Hintergrund)',f:[
+  ['name','Wie heißt deine Welt?','t','z. B. Schokoladen-Wüste'],
+  ['ort','Wo spielt sie?','t','Unterwasser, Weltraum, Dschungel, Stadt, Süßigkeitenland …'],
+  ['zeit','Tageszeit','s',['Tag','Sonnenuntergang','Nacht']],
+  ['hinten','Was ist ganz hinten? (Himmel)','t','z. B. lila Himmel mit zwei Monden'],
+  ['mitte','Was ist in der Mitte? (Hügel, Berge, Häuser)','t','z. B. Berge aus Eis'],
+  ['vorne','Wie sieht der Boden aus, auf dem die Figur läuft?','a','z. B. Sandweg mit Muscheln, daneben Seegras'],
+  ['stimmung','Wie soll sie sich anfühlen?','s',['fröhlich','gemütlich','geheimnisvoll','gruselig (aber nicht zu sehr)','magisch']]],
+  tips:['Zeichne deine Welt als langen <b>Streifen</b>: oben Himmel, in der Mitte Hügel oder Häuser, unten der Weg.','Das untere Viertel ist der Weg. Dort darf nichts Großes stehen, sonst läuft die Figur hindurch.','Die Welt wiederholt sich beim Laufen immer wieder. Der linke und der rechte Rand müssen zusammenpassen. Darauf achtet Claude.','Ganz hinten ist es heller und blasser, vorne kräftiger. So wirkt die Welt tief.'],
+  make:'3 Ebenen (Himmel, Hügel, Boden) in 960 × 720, nahtlos'},
+ item:{l:'Sammelobjekt',f:[
+  ['name','Wie heißt das Ding?','t','z. B. Glitzer-Muschel'],
+  ['aussehen','Wie sieht es aus?','a','z. B. rosa Muschel mit goldenem Rand, funkelt'],
+  ['punkte','Was bekommt man dafür?','t','z. B. 5 Punkte, ein Leben, schneller laufen'],
+  ['animation','Soll es sich bewegen?','s',['nein, stillstehen','glitzern','sich drehen','auf und ab schweben']]],
+  tips:['Sammelobjekte sind im Spiel klein. Eine klare, einfache Form erkennt man am besten.','Kräftige Farben, die sich vom Hintergrund abheben.','Wertvolle Dinge dürfen glitzern oder leuchten.'],
+  make:'1 Bild, oder 6 Bilder als Animation'},
+ gegner:{l:'Gegner oder Hindernis',f:[
+  ['name','Wie heißt er?','t','z. B. Stachel-Kaktus'],
+  ['typ','Was macht er?','s',['steht still auf dem Weg','läuft der Figur entgegen','fliegt','fällt von oben']],
+  ['aussehen','Wie sieht er aus?','a','z. B. grüner Kaktus mit wütenden Augen und roten Stacheln'],
+  ['gefahr','Was passiert, wenn man ihn berührt?','t','z. B. er pikst, man verliert ein Leben'],
+  ['ende','Was passiert danach mit ihm?','s',['explodiert','zerplatzt','verschwindet in einer Rauchwolke','fällt um']]],
+  tips:['Gefahr muss man sofort erkennen: Rot, Spitzen, wütende Augen.','Er soll nicht zu groß sein, die Figur muss darüber springen können.','Lustig-gruselig ist gut. Blut und echte Waffen gibt es nicht.'],
+  make:'13 Bilder wie das Dynamit: bereit, 6× Bewegung, 6× Treffer'}
+};
+const COMMON=[['zeichnung','Ich habe dazu eine Zeichnung auf Papier gemacht.','b'],['wunsch','Änderungswunsch (erst ausfüllen, wenn du die Bilder schon bekommen hast)','a','z. B. Die Ohren sollen größer sein, die Farbe dunkler.']];
+st.ws=st.ws||{};let wsT=st.wsT||'figur';
+function wsTabs(){$('#wsTabs').innerHTML=Object.entries(WS).map(([k,v])=>`<button role="tab" data-ws="${k}" aria-selected="${k===wsT}">${v.l}</button>`).join('')}
+function esc(x){return String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function wsForm(){const T=WS[wsT],d=st.ws[wsT]=st.ws[wsT]||{};
+ $('#wsForm').innerHTML=T.f.concat(COMMON).map(([k,l,t,o])=>{const id='ws-'+k;
+  if(t==='t')return `<label for="${id}">${l}</label><input id="${id}" data-wk="${k}" placeholder="${o}" value="${esc(d[k]||'')}">`;
+  if(t==='a')return `<label for="${id}">${l}</label><textarea id="${id}" data-wk="${k}" placeholder="${o}">${esc(d[k]||'')}</textarea>`;
+  if(t==='s')return `<label for="${id}">${l}</label><select id="${id}" data-wk="${k}">${o.map(x=>`<option${d[k]===x?' selected':''}>${x}</option>`).join('')}</select>`;
+  if(t==='c')return `<label>${l}</label><div class="blist">${o.map(x=>`<label class="chk"><input type="checkbox" data-wc="${k}" value="${x}"${(d[k]||[]).includes(x)?' checked':''}> ${x}</label>`).join('')}</div>`;
+  if(t==='b')return `<label class="chk"><input type="checkbox" data-wb="${k}"${d[k]?' checked':''}> ${l}</label>`}).join('');
+ $('#wsTips').innerHTML=`<h3>Tipps: ${T.l}</h3><ul>${T.tips.map(x=>'<li>'+x+'</li>').join('')}</ul><p class="small">Daraus entsteht: ${T.make}.</p>`;
+ wsOut()}
+function wsOut(){const T=WS[wsT],d=st.ws[wsT]||{};
+ const lines=['STECKBRIEF '+T.l.toUpperCase(),'Von: '+((st.name||'').trim()||'(Vorname auf der Startseite eintragen)')+(st.kurs?' ('+st.kurs+')':'')];
+ T.f.concat(COMMON).forEach(([k,l,t,o])=>{let v=d[k];if(t==='s'&&!v)v=o[0];if(t==='c')v=(v||[]).join(', ')||'keine';if(t==='b')v=v?'ja':'nein';lines.push((t==='b'?'Zeichnung auf Papier':l).split('?')[0].replace(/ \(.*\)/,'')+': '+((v||'').toString().trim()||'–'))});
+ $('#wsOut').textContent=lines.join('\n')}
+$('#wsTabs').addEventListener('click',e=>{const b=e.target.closest('[data-ws]');if(!b)return;wsT=st.wsT=b.dataset.ws;save();wsTabs();wsForm()});
+$('#wsForm').addEventListener('input',e=>{const d=st.ws[wsT];const t=e.target;
+ if(t.dataset.wk)d[t.dataset.wk]=t.value;
+ if(t.dataset.wc)d[t.dataset.wc]=[...document.querySelectorAll('[data-wc="'+t.dataset.wc+'"]:checked')].map(x=>x.value);
+ if(t.dataset.wb)d[t.dataset.wb]=t.checked;save();wsOut()});
+$('#wsForm').addEventListener('change',e=>$('#wsForm').dispatchEvent(new Event('input',{bubbles:true})));
+$('#wsForm').addEventListener('submit',e=>e.preventDefault());
+$('#wsCopy').addEventListener('click',()=>copyText($('#wsOut').textContent,$('#wsMsg')));
+wsTabs();wsForm();
+/* Ideen-Würfel */
+const DW={eig:['mutiger','verschlafener','frecher','winziger','tollpatschiger','superschneller','schüchterner','glitzernder'],
+ wes:['Pinguin','Roboter','Drache','Igel','Kaktus','Astronaut','Tintenfisch','Hamster','Ritter','Geist'],
+ welt:['in der Wüste','unter Wasser','auf dem Mond','im Süßigkeitenland','im Dschungel','in einer Stadt aus Lego-Steinen','in den Wolken','im Vulkan'],
+ sam:['Eiswürfel','Sterne','Donuts','Zahnräder','Kristalle','Federn','Schlüssel','Muscheln'],
+ geg:['rollenden Steinen','Kakteen','Feuerbällen','bissigen Pflanzen','Gewitterwolken','Robo-Mäusen','Seeigeln','Schneebällen']};
+const pick=a=>a[Math.floor(Math.random()*a.length)];let dice=null;
+$('#diceBtn').addEventListener('click',()=>{dice={eig:pick(DW.eig),wes:pick(DW.wes),welt:pick(DW.welt),sam:pick(DW.sam),geg:pick(DW.geg)};
+ $('#dice').textContent=`Ein ${dice.eig} ${dice.wes} ${dice.welt}, der ${dice.sam} sammelt und ${dice.geg} ausweicht.`;$('#diceMsg').textContent=''});
+$('#diceUse').addEventListener('click',()=>{if(!dice){$('#diceMsg').textContent='Erst würfeln.';return}
+ const W=st.ws;W.figur=W.figur||{};W.welt=W.welt||{};W.item=W.item||{};W.gegner=W.gegner||{};
+ W.figur.wesen=W.figur.wesen||dice.wes;W.figur.charakter=W.figur.charakter||dice.eig;W.welt.ort=W.welt.ort||dice.welt.replace(/^(in der|in den|in einer|im|auf dem|unter)\s*/,'');W.item.name=W.item.name||dice.sam;W.gegner.name=W.gegner.name||dice.geg;
+ save();wsForm();$('#diceMsg').textContent='Übernommen in leere Felder von Figur, Welt, Sammelobjekt und Gegner.'});
+
+/* Klassenübersicht */
+const TK='jr-lehrer-v1';let ov={};try{ov=JSON.parse(localStorage.getItem(TK))||{}}catch(e){}
+const ovSave=()=>{try{localStorage.setItem(TK,JSON.stringify(ov))}catch(e){}if(typeof push==='function')push()};
+function dec(c){try{const b=c.slice(4).replace(/-/g,'+').replace(/_/g,'/');const o=JSON.parse(decodeURIComponent(escape(atob(b+'==='.slice((b.length+3)%4)))));return o&&o.v===1&&o.n?o:null}catch(e){return null}}
+const ALL=MS.reduce((a,m)=>a+m.steps.length,0);
+const sDone=o=>MS.reduce((a,m,mi)=>a+m.steps.filter((_,i)=>(o.d[mi]||0)&(1<<i)).length,0);
+function stepName(id){const [m,i]=id.split('-');const M=MS.find(x=>x.id===m);return M?M.id.toUpperCase()+' Schritt '+(+i+1)+': '+M.steps[+i].t:''}
+$('#codesAdd').addEventListener('click',()=>{const raw=$('#codesIn').value.match(/JR1-[A-Za-z0-9_-]+/g)||[];let ok=0,bad=0;
+ raw.forEach(c=>{const o=dec(c);if(!o){bad++;return}const key=(o.k||'ohne Kurs')+'|'+o.n.toLowerCase();const old=ov[key];if(!old||old.t<=o.t){ov[key]=o}ok++});
+ ovSave();$('#codesIn').value='';$('#codesMsg').textContent=ok+' Code(s) übernommen'+(bad?', '+bad+' unlesbar':'')+'.';ovRender()});
+function ovList(){const k=$('#kursSel').value;let L=Object.values(viewOv||ov).filter(o=>!k||(o.k||'ohne Kurs')===k);const s=$('#sortSel').value;
+ L.sort((a,b)=>s==='p'?sDone(b)-sDone(a):s==='t'?(b.t>a.t?1:-1):a.n.localeCompare(b.n,'de'));return L}
+function ovRender(){const ks=[...new Set(Object.values(viewOv||ov).map(o=>o.k||'ohne Kurs'))].sort();const sel=$('#kursSel'),cur=sel.value;
+ sel.innerHTML='<option value="">Alle Kurse</option>'+ks.map(k=>`<option${k===cur?' selected':''}>${esc(k)}</option>`).join('');
+ const L=ovList();const n=L.length;
+ const stuck=L.filter(o=>o.s).length;const avg=n?Math.round(L.reduce((a,o)=>a+sDone(o),0)/n/ALL*100):0;
+ const msDone=MS.map((m,mi)=>L.filter(o=>((o.d[mi]||0)+1)===(1<<m.steps.length)).length);
+ $('#ovStats').innerHTML=`<div class="card"><div class="stat">${n}</div>Schüler in der Liste</div><div class="card"><div class="stat">${avg} %</div>aller Schritte im Schnitt geschafft</div><div class="card"><div class="stat" style="color:var(--red)">${stuck}</div>stecken gerade fest</div><div class="card">${MS.map((m,i)=>`<div>${m.id.toUpperCase()} komplett: <b>${msDone[i]}</b></div>`).join('')}</div>`;
+ if(!n){$('#ovGrid').innerHTML='<p>Noch keine Codes. Fügen Sie oben Abgabe-Codes ein.</p>';return}
+ $('#ovGrid').innerHTML=`<table class="ovg"><thead><tr><th>Name</th>${MS.map(m=>`<th class="ms" colspan="${m.steps.length}">${m.id.toUpperCase()}</th>`).join('')}<th>Fragen</th><th>Stand</th><th></th></tr></thead><tbody>${L.map(o=>`<tr><td><b>${esc(o.n)}</b>${$('#kursSel').value?'':' <span class="small">'+esc(o.k||'')+'</span>'}</td>${MS.map((m,mi)=>m.steps.map((s,i)=>{const id=m.id+'-'+i;const d=(o.d[mi]||0)&(1<<i);const sk=o.s===id;return `<td><i class="${sk?'s':d?'d':''}" title="${esc(stepName(id))}${sk?' (steckt fest)':''}"></i></td>`}).join('')).join('')}<td>${(o.q||[]).reduce((a,b)=>a+b,0)}/${MS.reduce((a,m)=>a+m.quiz.length,0)}</td><td>${esc(o.t)}</td><td><button ${viewOv?'hidden':''} data-del="${esc((o.k||'ohne Kurs')+'|'+o.n.toLowerCase())}" aria-label="Entfernen">✕</button></td></tr>`).join('')}</tbody></table>
+ ${L.filter(o=>o.s).length?'<h3 style="margin-top:20px">Brauchen Hilfe</h3><ul>'+L.filter(o=>o.s).map(o=>`<li><b>${esc(o.n)}</b>: ${esc(stepName(o.s))}</li>`).join('')+'</ul>':''}`}
+$('#kursSel').addEventListener('change',ovRender);$('#sortSel').addEventListener('change',ovRender);
+$('#ovGrid').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(b){delete ov[b.dataset.del];ovSave();ovRender()}});
+$('#ovCopy').addEventListener('click',()=>{const t=ovList().map(o=>o.n+(o.k?' ('+o.k+')':'')+': '+MS.map((m,mi)=>m.id.toUpperCase()+' '+m.steps.filter((_,i)=>(o.d[mi]||0)&(1<<i)).length+'/'+m.steps.length).join(', ')+(o.s?' | steckt fest: '+stepName(o.s):'')+' | Stand '+o.t).join('\n');copyText(t,$('#ovMsg'))});
+let clrArmed=false;$('#ovClear').addEventListener('click',e=>{if(!clrArmed){clrArmed=true;e.target.textContent='Wirklich löschen?';setTimeout(()=>{clrArmed=false;e.target.textContent='Kurs leeren'},4000);return}
+ if(viewOv)return;const k=$('#kursSel').value;Object.keys(ov).forEach(x=>{if(!k||x.startsWith(k+'|'))delete ov[x]});ovSave();clrArmed=false;e.target.textContent='Kurs leeren';ovRender()});
+ovRender();
+
+/* Anmeldung über claude.ai + Datenbank */
+
+function acct(t){$('#acctMsg').textContent=t}
+function push(){if(!cloudReady)return;clearTimeout(wt);wt=setTimeout(()=>{const body={eintraege:Object.values(ov),aktualisiert:new Date().toISOString()};
+ wq=wq.then(()=>DB.doc('lehrer/'+UID).set(body)).then(()=>acct(acctBase+' Gespeichert.'),e=>acct(acctBase+' Speichern fehlgeschlagen ('+(e&&e.code||'Fehler')+'). Die Liste bleibt in diesem Browser.'))},800)}
+async function cloud(){
+ const fail=setTimeout(()=>{if(!cloudReady)$('#acct').hidden=true},12000);
+ try{
+  if(!window.claude||!window.claude.use){clearTimeout(fail);$('#acct').hidden=true;return}
+  U=await window.claude.use('user');const d=await window.claude.use('db');
+  if(!U||!d){clearTimeout(fail);$('#acct').hidden=true;return}
+  const id=await U.id();if(!id){clearTimeout(fail);acct('Nicht angemeldet. Die Übersicht bleibt nur in diesem Browser.');return}
+  const owner=await U.isOwner();const cw=await U.can('data.write');
+  if(cw===false&&!owner){clearTimeout(fail);acct('Sie sind angemeldet, haben aber keine Lehrkraft-Rechte. Bitten Sie den Master, Sie als Editor einzuladen.');return}
+  $('#acct').hidden=false;DB=d;UID=id;let nm='';try{const me=await U.me();nm=(me&&me.name)||''}catch(e){}
+  const s=await DB.doc('lehrer/'+id).get();clearTimeout(fail);
+  const remote=(s.exists&&Array.isArray(s.data().eintraege))?s.data().eintraege:[];
+  let changed=false;remote.forEach(o=>{if(!o||!o.n)return;const k=(o.k||'ohne Kurs')+'|'+String(o.n).toLowerCase();if(!ov[k]||ov[k].t<o.t)ov[k]=o});
+  if(Object.keys(ov).length>remote.length)changed=true;
+  cloudReady=true;acctBase=(owner?'Angemeldet als Master':'Angemeldet als Lehrkraft')+(nm?' ('+nm+')':'')+'. Ihre Übersicht wird gespeichert und ist auf jedem Gerät da, auf dem Sie angemeldet sind.';acct(acctBase);
+  try{localStorage.setItem(TK,JSON.stringify(ov))}catch(e){}
+  ovRender();if(changed)push();
+  if(owner){$('#master').hidden=false;masterLoad()}
+ }catch(e){clearTimeout(fail);acct('Die Anmeldung ist gerade nicht erreichbar. Die Übersicht bleibt in diesem Browser.')}
+}
+async function masterLoad(){const box=$('#masterList');
+ try{const q=await DB.collection('lehrer').get();const ids=q.docs.map(d=>d.id);let ps={};try{ps=await U.profiles(ids)}catch(e){}
+  if(!q.docs.length){box.innerHTML='<p>Noch keine Lehrkraft hat Daten gespeichert.</p>';return}
+  box.innerHTML='<table><thead><tr><th>Lehrkraft</th><th>Kurse</th><th>Schüler</th><th>Zuletzt</th><th></th></tr></thead><tbody>'+q.docs.map(d=>{const b=d.data()||{};const E=Array.isArray(b.eintraege)?b.eintraege:[];const nm=(ps[d.id]&&ps[d.id].name)||(d.id===UID?'Sie selbst':'Lehrkraft');
+   const ks=[...new Set(E.map(o=>o.k||'ohne Kurs'))];return `<tr><td><b>${esc(nm)}</b></td><td>${esc(ks.join(', ')||'–')}</td><td>${E.length}</td><td>${esc(String(b.aktualisiert||'').slice(0,10))}</td><td><div class="ctrl"><button data-mview="${esc(d.id)}" data-mname="${esc(nm)}">Ansehen</button>${d.id===UID?'':`<button class="red" data-mdel="${esc(d.id)}">Daten löschen</button>`}</div></td></tr>`}).join('')+'</tbody></table>';
+ }catch(e){box.innerHTML='<p>Die Liste der Lehrkräfte konnte nicht geladen werden.</p>'}}
+let delArm=null;
+$('#master').addEventListener('click',async e=>{const v=e.target.closest('[data-mview]');
+ if(v){const id=v.dataset.mview;if(id===UID){viewOv=null;$('#viewBanner').hidden=true;ovRender();return}
+  const s=await DB.doc('lehrer/'+id).get();const E=(s.exists&&s.data().eintraege)||[];viewOv={};E.forEach(o=>{if(o&&o.n)viewOv[(o.k||'ohne Kurs')+'|'+String(o.n).toLowerCase()]=o});viewName=v.dataset.mname;
+  const bn=$('#viewBanner');bn.hidden=false;bn.innerHTML='';bn.append('Sie sehen die Übersicht von '+viewName+' (nur lesen). ');const bk=document.createElement('button');bk.textContent='Zurück zu meiner Übersicht';bk.addEventListener('click',()=>{viewOv=null;bn.hidden=true;ovRender()});bn.append(bk);ovRender();$('#ovGrid').scrollIntoView({block:'start'});return}
+ const d=e.target.closest('[data-mdel]');
+ if(d){if(delArm!==d.dataset.mdel){delArm=d.dataset.mdel;d.textContent='Wirklich löschen?';setTimeout(()=>{if(delArm===d.dataset.mdel){delArm=null;d.textContent='Daten löschen'}},4000);return}
+  delArm=null;try{await DB.doc('lehrer/'+d.dataset.mdel).delete()}catch(_){}masterLoad()}});
+cloud();
+/* FAQ */
+function faq(q){q=(q||'').toLowerCase();let g='';$('#faq').innerHTML=FAQ.filter(f=>!q||(f.p+' '+f.c.join(' ')+' '+f.g).toLowerCase().includes(q)).map(f=>{const head=f.g!==g?(g=f.g,`<h3 style="margin-top:24px">${f.g}</h3>`):'';return head+`<details${q?' open':''}><summary>${f.p}</summary><ul>${f.c.map(c=>'<li>'+c+'</li>').join('')}</ul></details>`}).join('')||'<p>Nichts gefunden. Versuche ein anderes Wort.</p>'}
+faq();$('#fsearch').addEventListener('input',e=>faq(e.target.value));
+
+/* Plan */
+const PL=[['M1 Laufen & Springen',3],['M2 Welt scrollt',2],['M3 Punkte & Leben',2],['M4 Sammeln & Ausweichen',3],['M5 Eigene Level',3]];
+$('#plan').innerHTML=PL.map(([l,n])=>`<div><b>${l}</b><span style="width:${n/3*100}%">${n} Std.${l.startsWith('M5')?' oder mehr':''}</span></div>`).join('')+'<p><b>Gesamt etwa 13 Stunden</b> plus Zeit für eigene Figuren.</p>';
+
+/* Strips */
+const PF=['stehen','laufen_01','laufen_02','laufen_03','laufen_04','laufen_05','laufen_06','laufen_07','laufen_08','sprung_1_ducken','sprung_2_absprung','sprung_3_aufstieg','sprung_4_hoehepunkt','sprung_5_fallen','sprung_6_landung'];
+const DY=['00_bereit','01_brennt','02_brennt','03_brennt','04_brennt','05_brennt','06_brennt','07_blitz','08_explosion_klein','09_explosion_gross','10_feuerball','11_rauch','12_rauchschwaden'];
+const strip=(arr,pre)=>arr.map(n=>`<img loading="lazy" src="img/${pre}${n}.webp" alt="${pre}${n}">`).join('');
+
+
+/* Motion */
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let hf=0,df=1;const hh=$('#heroHorse'),hd=$('#heroDyn');
+if(!still)setInterval(()=>{hf=(hf+1)%8;hh.src='img/pferd_laufen_0'+(hf+1)+'.webp';df=df%6+1;hd.src='img/dynamit_0'+df+'_brennt.webp'},90);
+function heroW(){const h=$('.hero').offsetHeight;$('.hero').style.setProperty('--w',(h*960/720)+'px')}heroW();new ResizeObserver(heroW).observe($('.hero'));
+
+/* Flip demo */
+let fi=0,ft=null;
+function flipShow(){const all=$('#flipAll').checked;const n=PF[fi];$('#flipImg').src='img/pferd_'+n+'.webp';$('#flipNr').textContent='Kostüm '+(fi+1)+': pferd_'+n}
+function flipNext(){const all=$('#flipAll').checked;fi++;if(all){if(fi>14)fi=0}else{if(fi>8||fi<1)fi=1}flipShow()}
+function flipRun(){clearInterval(ft);ft=setInterval(flipNext,1000/+$('#flipSpeed').value)}
+$('#flipPlay').addEventListener('click',e=>{if(ft){clearInterval(ft);ft=null;e.target.textContent='Abspielen'}else{flipRun();e.target.textContent='Pause'}});
+$('#flipStep').addEventListener('click',flipNext);
+$('#flipSpeed').addEventListener('input',e=>{$('#flipFps').textContent=e.target.value;if(ft)flipRun()});
+
+/* Belt demo */
+let wx=0,bt=null,bf=0;
+function belt(){const B=$('#belt');const W=B.clientWidth,ww=W/1.9,left=(W-ww)/2;const H=B.clientHeight;
+ $('#win').style.left=left+'px';$('#win').style.width=ww+'px';
+ const a=$('#tA'),b=$('#tB');a.style.width=b.style.width=ww+'px';a.style.left=(left+wx/480*ww)+'px';b.style.left=(left+(wx+480)/480*ww)+'px';
+ b.hidden=$('#beltOnlyA').checked;$('#beltH').style.left=(left+ww*0.18)+'px';$('#beltX').textContent=Math.round(wx)}
+new ResizeObserver(belt).observe($('#belt'));
+$('#beltPlay').addEventListener('click',()=>{if(bt)return;bt=setInterval(()=>{wx-=6;const only=$('#beltOnlyA').checked;if(!only&&wx<-480)wx+=480;if(only&&wx<-700)wx=0;bf=(bf+1)%8;$('#beltH').src='img/pferd_laufen_0'+(bf+1)+'.webp';belt()},50)});
+$('#beltStop').addEventListener('click',()=>{clearInterval(bt);bt=null;$('#beltH').src='img/pferd_stehen.webp'});
+$('#beltOnlyA').addEventListener('change',()=>{wx=0;belt()});
+
+progress();lastV=(location.hash||'#start').slice(1);
+}
+</script>
+</body>
+</html>
