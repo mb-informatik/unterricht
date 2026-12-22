@@ -244,6 +244,23 @@ pre{white-space:pre-wrap;background:var(--code);padding:14px;border-radius:12px;
 table{border-collapse:collapse;width:100%}
 td,th{border-bottom:1px solid var(--line);padding:8px;text-align:left;vertical-align:top}
 @media(max-width:600px){table{font-size:14px}}
+
+/* Willkommens-Anleitung */
+html:has(dialog[open]){overflow:hidden}
+.intro{width:min(620px,calc(100vw - 24px));max-width:none;max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);padding:0;border:3px solid var(--ink);border-radius:22px;background:var(--bg);color:var(--ink);overflow:hidden}
+.intro[open]{display:flex;flex-direction:column}
+.intro::backdrop{background:rgba(15,33,51,.6)}
+.intro .ihead{flex:none;display:flex;align-items:center;gap:14px;padding:10px 20px;background:var(--sky)}
+.intro .ihead img{width:84px;flex:none}
+.intro h2{font-size:clamp(23px,4vw,30px);margin:0}
+.intro .ibody{overflow-y:auto;padding:16px 20px 4px}
+.intro ol{list-style:none;margin:0;padding:0;display:grid;gap:14px}
+.intro li{display:grid;grid-template-columns:40px 1fr;gap:12px;align-items:start}
+.intro li>b{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--sun);color:#2b1d12;font-size:20px;font-weight:800}
+.intro li strong{display:block;font-size:18px;line-height:1.3}
+.intro .ifoot{flex:none;padding:12px 20px 18px}
+.intro .ifoot button{width:100%;min-height:52px;font-size:19px;background:#3f7d2a;border-color:#3f7d2a}
+.linkbtn{border:0;background:none;padding:8px 0;color:light-dark(#1d6fb8,#8ccaff);text-decoration:underline;text-align:left}
 </style>
 </head>
 <body>
@@ -279,6 +296,7 @@ td,th{border-bottom:1px solid var(--line);padding:8px;text-align:left;vertical-a
       </div>
       <div class="card">
         <h3>Dein Fortschritt</h3>
+        <button id="introOpen" class="linkbtn" aria-haspopup="dialog">Anleitung nochmal ansehen</button>
         <label for="pname">Dein Vorname oder Spitzname (kein Nachname)</label>
         <input id="pname" autocomplete="off" placeholder="z. B. Mia">
         <label for="pkurs">Kurs-Code (sagt dir deine Lehrkraft)</label>
@@ -476,6 +494,7 @@ td,th{border-bottom:1px solid var(--line);padding:8px;text-align:left;vertical-a
           <li>Speicherort für die .sb3-Dateien festlegen (Netzlaufwerk, USB-Stick, Lernplattform). Ohne Konto gibt es keine Cloud-Speicherung.</li>
           <li>Einen <b>Kurs-Code</b> festlegen (z. B. 5b). Die Schüler tragen ihn mit ihrem Vornamen auf der Startseite ein und schicken am Stundenende ihren <b>Abgabe-Code</b>. Sie fügen alle Codes in der <b>Klassenübersicht</b> (weiter unten) ein.</li>
           <li>Anderes Gerät oder anderer Browser? Mit <b>Mit meinem Code weitermachen</b> auf der Startseite holen die Schüler ihren Stand mit dem letzten Abgabe-Code zurück. Level-Planer und Steckbriefe sind nicht im Code.</li>
+          <li>Beim ersten Besuch erklärt ein <b>Willkommens-Fenster</b> den Schülern den Weg mit dem Code. Nach „Verstanden“ kommt es in diesem Browser nicht wieder. Teilen sich mehrere Schüler ein Gerät, öffnen die anderen es auf der Startseite mit <b>Anleitung nochmal ansehen</b>.</li>
         </ul>
       </div>
     </div>
@@ -535,6 +554,20 @@ Steckbrief:
 </main>
 
 <footer class="foot"><div class="wrap">Viel Spaß beim Programmieren! Scratch ist ein Projekt der Scratch Foundation. Bildmaterial: eigene Grafiken des Kurses.</div></footer>
+
+<dialog class="intro" id="intro" aria-labelledby="introT" aria-describedby="introB">
+  <div class="ihead"><img src="img/pferd_stehen.webp" alt=""><h2 id="introT">Hallo! So geht dein Heft</h2></div>
+  <div class="ibody" id="introB">
+    <ol>
+      <li><b>1</b><div><strong>Trag dich ein</strong>Schreib bei „Dein Fortschritt“ deinen Vornamen oder Spitznamen hin (kein Nachname). Den Kurs-Code sagt dir deine Lehrkraft.</div></li>
+      <li><b>2</b><div><strong>Hake ab, was du geschafft hast</strong>Dieser Browser merkt sich deine Haken.</div></li>
+      <li><b>3</b><div><strong>Hol dir am Ende der Stunde deinen Code</strong>Klicke auf „Abgabe-Code erzeugen“. Der Code fängt mit JR1- an. Gib ihn ab und hebe ihn gut auf.</div></li>
+      <li><b>4</b><div><strong>Mach später weiter</strong>Anderes Gerät oder Haken weg? Klicke auf „Mit meinem Code weitermachen“ und füge deinen Code ein.</div></li>
+    </ol>
+    <p class="note">Dein Spiel ist nicht im Code. Speichere es extra in Scratch.</p>
+  </div>
+  <div class="ifoot"><button id="introOk" class="go" autofocus>Verstanden</button></div>
+</dialog>
 
 <script>
 var DB=null,UID=null,U=null,cloudReady=false,viewOv=null,viewName='',wq=Promise.resolve(),wt=null,acctBase='';
@@ -968,6 +1001,14 @@ $('#loadMerge').addEventListener('click',()=>{if(loaded)applyCode(loaded,false)}
 $('#loadReplace').addEventListener('click',()=>{if(loaded)applyCode(loaded,true)});
 $('#loadCancel').addEventListener('click',()=>{loaded=null;$('#loadAsk').hidden=true;loadMsg('Nichts geändert.')});
 try{const t=sessionStorage.getItem(LK);if(t){sessionStorage.removeItem(LK);loadMsg(t)}}catch(e){}
+
+/* Willkommens-Anleitung: nur beim ersten Besuch. Eigener Merker, damit „Alles zurücksetzen“ sie nicht zurückholt */
+const IK='jr-anleitung-v1',intro=$('#intro');
+const introSeen=()=>{try{return !!localStorage.getItem(IK)}catch(e){return false}};
+intro.addEventListener('close',()=>{try{localStorage.setItem(IK,'1')}catch(e){}});
+$('#introOk').addEventListener('click',()=>intro.close());
+$('#introOpen').addEventListener('click',()=>intro.showModal());
+if(!introSeen()&&!/^#(lehrkraft|uebersicht)$/.test(location.hash))intro.showModal();
 
 /* Werkstatt */
 const WS={
