@@ -289,7 +289,18 @@ td,th{border-bottom:1px solid var(--line);padding:8px;text-align:left;vertical-a
           <button id="resetProg" class="red">Alles zurücksetzen</button>
         </div>
         <pre id="codeOut" hidden></pre>
-        <p class="small" id="progMsg">Am Ende der Stunde: Code erzeugen und abgeben.</p>
+        <p class="small" id="progMsg">Am Ende der Stunde: Code erzeugen, abgeben und gut aufheben.</p>
+        <button id="loadOpen" aria-expanded="false" aria-controls="loadBox">Mit meinem Code weitermachen</button>
+        <div id="loadBox" hidden>
+          <label for="loadIn">Füge deinen Abgabe-Code ein (Strg + V)</label>
+          <textarea id="loadIn" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="JR1-…"></textarea>
+          <div class="ctrl" style="margin-top:8px"><button id="loadGo" class="go">Los geht's</button></div>
+          <div class="note warn" id="loadAsk" hidden>
+            <p id="loadAskTxt" style="margin-top:0"></p>
+            <div class="ctrl"><button id="loadMerge" class="go">Beides behalten</button><button id="loadReplace" class="red">Nur meinen Code nehmen</button><button id="loadCancel">Abbrechen</button></div>
+          </div>
+        </div>
+        <p id="loadMsg" role="status" style="font-weight:700;margin-bottom:0"></p>
       </div>
     </div>
   </div>
@@ -464,6 +475,7 @@ td,th{border-bottom:1px solid var(--line);padding:8px;text-align:left;vertical-a
           <li>Alle Figuren gibt es direkt im passenden Schritt als <b>.sprite3</b> (mit allen Kostümen, Name, Größe und Startplatz), die Bühnenbilder als PNG. Einzelbilder gibt es als ZIP.</li>
           <li>Speicherort für die .sb3-Dateien festlegen (Netzlaufwerk, USB-Stick, Lernplattform). Ohne Konto gibt es keine Cloud-Speicherung.</li>
           <li>Einen <b>Kurs-Code</b> festlegen (z. B. 5b). Die Schüler tragen ihn mit ihrem Vornamen auf der Startseite ein und schicken am Stundenende ihren <b>Abgabe-Code</b>. Sie fügen alle Codes in der <b>Klassenübersicht</b> (weiter unten) ein.</li>
+          <li>Anderes Gerät oder anderer Browser? Mit <b>Mit meinem Code weitermachen</b> auf der Startseite holen die Schüler ihren Stand mit dem letzten Abgabe-Code zurück. Level-Planer und Steckbriefe sind nicht im Code.</li>
         </ul>
       </div>
     </div>
@@ -911,13 +923,51 @@ function copyText(t,msgEl){const ok=()=>msgEl.textContent='Kopiert! Jetzt einfü
  function fallback(){const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');ok()}catch(_){msgEl.textContent='Kopieren ging nicht. Markiere den Text und kopiere ihn selbst.'}ta.remove()}}
 const kurs=$('#pkurs');kurs.value=st.kurs||'';kurs.addEventListener('input',()=>{st.kurs=kurs.value;save()});
 function today(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
-function mkCode(){const o={v:1,n:(st.name||'').trim(),k:(st.kurs||'').trim(),d:MS.map(m=>m.steps.reduce((a,_,i)=>a+(st.done[m.id+'-'+i]?1<<i:0),0)),q:MS.map(m=>m.quiz.filter((Q,i)=>st.quiz[m.id+'-'+i]===Q.a).length),s:st.stuck||'',t:today()};
+function mkCode(){const o={v:1,n:(st.name||'').trim(),k:(st.kurs||'').trim(),d:MS.map(m=>m.steps.reduce((a,_,i)=>a+(st.done[m.id+'-'+i]?1<<i:0),0)),q:MS.map(m=>m.quiz.filter((Q,i)=>st.quiz[m.id+'-'+i]===Q.a).length),r:MS.map(m=>m.quiz.reduce((a,Q,i)=>a+(st.quiz[m.id+'-'+i]===Q.a?1<<i:0),0)),s:st.stuck||'',t:today()};
  return 'JR1-'+btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
 $('#copyProg').addEventListener('click',()=>{if(!(st.name||'').trim()){$('#progMsg').textContent='Trage zuerst deinen Vornamen ein.';name.focus();return}
  const c=mkCode();const o=$('#codeOut');o.hidden=false;o.textContent=c;copyText(c,$('#progMsg'))});
 let resetArmed=false;
 $('#resetProg').addEventListener('click',e=>{if(!resetArmed){resetArmed=true;e.target.textContent='Wirklich alles löschen?';setTimeout(()=>{resetArmed=false;e.target.textContent='Alles zurücksetzen'},4000);return}
  st={done:{},fig:{},plan:{},quiz:{}};save();location.reload()});
+
+/* Mit Code weitermachen. r = welche Denkfragen richtig sind (Bits); alte Codes haben nur die Anzahl q */
+const LK='jr-geladen';let loaded=null;
+const loadMsg=t=>{$('#loadMsg').textContent=t};
+const same=(a,b)=>String(a||'').trim().toLowerCase()===String(b||'').trim().toLowerCase();
+function readCode(raw){const c=raw.match(/JR1-[A-Za-z0-9_-]+/),j=raw.replace(/\s+/g,'').match(/JR1-[A-Za-z0-9_-]+/);
+ const o=(c&&dec(c[0]))||(j&&dec(j[0]));if(!o||!Array.isArray(o.d))return null;
+ const x={name:String(o.n).slice(0,60),kurs:String(o.k||'').slice(0,60),done:{},quiz:{},stuck:null,lost:false};
+ MS.forEach((m,mi)=>{m.steps.forEach((_,i)=>{const id=m.id+'-'+i;if(o.d[mi]&(1<<i))x.done[id]=true;else if(o.s===id)x.stuck=id});
+  const n=(o.q||[])[mi]||0,all=n>=m.quiz.length;
+  m.quiz.forEach((Q,i)=>{if(o.r?o.r[mi]&(1<<i):all)x.quiz[m.id+'-'+i]=Q.a});
+  if(!o.r&&n&&!all)x.lost=true});
+ return x}
+const filled=v=>Array.isArray(v)?v.length>0:v&&typeof v==='object'?Object.values(v).some(filled):!!v;
+const hasWork=()=>[st.done,st.quiz,st.plan,st.ws].some(g=>Object.values(g||{}).some(v=>v===0||filled(v)));
+function applyCode(x,replace){
+ if(replace)st={done:{},fig:{},plan:{},quiz:{}};
+ st.name=x.name;st.kurs=x.kurs||st.kurs||'';Object.assign(st.done,x.done);Object.assign(st.quiz,x.quiz);
+ if(!st.stuck||st.done[st.stuck])st.stuck=x.stuck&&!st.done[x.stuck]?x.stuck:null;
+ save();let ok=false;try{ok=localStorage.getItem(KEY)===JSON.stringify(st);
+  sessionStorage.setItem(LK,`Hallo ${x.name}! Dein Fortschritt ist wieder da.`+(x.lost?' Nur die Denkfragen musst du teilweise noch einmal beantworten.':''))}catch(e){}
+ if(!ok){loadMsg('Dieser Browser kann nichts speichern. Frag deine Lehrkraft.');return}
+ $('#loadIn').value='';location.reload()}
+$('#loadOpen').addEventListener('click',e=>{const b=$('#loadBox');b.hidden=!b.hidden;e.currentTarget.setAttribute('aria-expanded',String(!b.hidden));loadMsg('');if(!b.hidden)$('#loadIn').focus()});
+$('#loadIn').addEventListener('input',()=>{loaded=null;$('#loadAsk').hidden=true;loadMsg('')});
+$('#loadGo').addEventListener('click',()=>{const raw=$('#loadIn').value;$('#loadAsk').hidden=true;loaded=null;
+ if(!raw.trim()){loadMsg('Füge zuerst deinen Code ein.');$('#loadIn').focus();return}
+ const x=readCode(raw);
+ if(!x){loadMsg(/RW1-/.test(raw)?'Dieser Code gehört zur Robo-Werkstatt. Hier brauchst du einen Code, der mit JR1- anfängt.':'Der Code stimmt nicht. Kopiere ihn noch einmal ganz, von JR1- bis zum Ende.');$('#loadIn').focus();return}
+ loadMsg('');
+ if(!hasWork()||(same(st.name,x.name)&&(!st.kurs||!x.kurs||same(st.kurs,x.kurs)))){applyCode(x,false);return}
+ loaded=x;const who=(st.name||'').trim();
+ $('#loadAskTxt').textContent=`Hier ist schon etwas gespeichert${who?' (von '+who+')':''}. Dein Code gehört ${x.name}. „Nur meinen Code nehmen“ löscht alles, was hier gespeichert ist.`;
+ $('#loadAsk').hidden=false;$('#loadMerge').focus()});
+$('#loadMerge').addEventListener('click',()=>{if(loaded)applyCode(loaded,false)});
+$('#loadReplace').addEventListener('click',()=>{if(loaded)applyCode(loaded,true)});
+$('#loadCancel').addEventListener('click',()=>{loaded=null;$('#loadAsk').hidden=true;loadMsg('Nichts geändert.')});
+try{const t=sessionStorage.getItem(LK);if(t){sessionStorage.removeItem(LK);loadMsg(t)}}catch(e){}
 
 /* Werkstatt */
 const WS={
