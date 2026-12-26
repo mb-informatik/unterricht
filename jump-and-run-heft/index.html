@@ -495,6 +495,7 @@ html:has(dialog[open]){overflow:hidden}
           <li>Einen <b>Kurs-Code</b> festlegen (z. B. 5b). Die Schüler tragen ihn mit ihrem Vornamen auf der Startseite ein und schicken am Stundenende ihren <b>Abgabe-Code</b>. Sie fügen alle Codes in der <b>Klassenübersicht</b> (weiter unten) ein.</li>
           <li>Anderes Gerät oder anderer Browser? Mit <b>Mit meinem Code weitermachen</b> auf der Startseite holen die Schüler ihren Stand mit dem letzten Abgabe-Code zurück. Level-Planer und Steckbriefe sind nicht im Code.</li>
           <li>Beim ersten Besuch erklärt ein <b>Willkommens-Fenster</b> den Schülern den Weg mit dem Code. Nach „Verstanden“ kommt es in diesem Browser nicht wieder. Teilen sich mehrere Schüler ein Gerät, öffnen die anderen es auf der Startseite mit <b>Anleitung nochmal ansehen</b>.</li>
+          <li><b>Neu in Meilenstein 2: abwechselnde Böden.</b> Die drei letzten Schritte bauen auf dem fertigen Scrollen auf, kein Block muss weg. Wer <b>boden.sprite3</b> schon früher geladen hat, zieht nur <b>boden_fantasie</b> auf Platz 7. Wer Meilenstein 2 schon fertig hatte, sieht jetzt drei offene Schritte. Wer Level 2 schon gebaut hat, ergänzt dort bei Boden A noch zwei Blöcke (Meilenstein 5, „Neue Welt“).</li>
         </ul>
       </div>
     </div>
@@ -703,14 +704,31 @@ const MS=[
   pic:stage({layers:['weide_vorne'],sp:[PFS('laufen_05')],cap:'Vorschau: Keine Lücke mehr. Schau dir auch oben das Laufband an.'}),
   test:'Lange nach rechts laufen. Keine Lücke mehr?',tip:'Bei Boden B alle Blöcke mit Welt-X ändern löschen. Nur Boden A ändert Welt-X.',
   sol:[{s:[FLAG(),S('lo','gehe zu [hinterster] Ebene'),C('ct','wiederhole fortlaufend',[N(S('mo','gehe zu x: (op|(va|Welt-X) + (480)) y: (0)'))])],cap:'Boden B'}],
-  why:'B hängt wie ein Waggon an A. Beide Bilder passen am Rand zusammen. Darum sieht man den Sprung nicht.'}
+  why:'B hängt wie ein Waggon an A. Beide Bilder passen am Rand zusammen. Darum sieht man den Sprung nicht.'},
+ {t:'Böden sortieren',do:'Im Boden stecken 12 Bilder. Prüfe bei <b>Boden A</b> und bei <b>Boden B</b> die Kostüme: Nr. 1 bis 6 ist Weide, Nr. 7 bis 12 ist Fantasie.',
+  pic:strip2(['02_farm','01_steine','03_wildwest','04_windmuehle','05_teich','06_staedtchen'].map(n=>'img/weide_'+n+'.webp')),
+  test:'Bei beiden Böden: Ist Nr. 1 boden_weide und Nr. 7 boden_fantasie?',tip:'Steht <b>boden_fantasie</b> auf Platz 2? Ziehe es in der Liste nach unten auf Platz 7. Mach das bei Boden A und bei Boden B.',why:'Gleich wählt Scratch den Boden nach der Nummer aus. Darum muss die Reihenfolge stimmen.'},
+ {t:'Boden A wechselt',do:'Neue Variablen für alle Figuren: <b>Bild</b> und <b>Erstes Bild</b>. Springt Boden A zurück, zeigt er das nächste Bild.',
+  pal:[S('va','setze [Erstes Bild] auf (1)'),S('va','setze [Bild] auf (0)'),S('va','ändere [Bild] um (1)'),S('va','ändere [Bild] um (-1)'),S('lo','wechsle zu Kostüm (op|(va|Erstes Bild) + (op|(va|Bild) mod (6)))')],
+  pic:stage({sky:'weide_01_steine',sp:[PFS('laufen_03')],mon:[['Bild','1']],cap:'Vorschau: Bei jedem Sprung zählt Bild um 1 weiter.'}),
+  test:'Haken bei Bild setzen und lange nach rechts laufen. Zählt Bild weiter? Boden B bleibt noch gleich. Das ist okay!',tip:'Die falls-Blöcke hast du schon. Dort kommt nur <b>ändere Bild</b> dazu. Ziehe die grünen Blöcke auf das Feld mit dem Kostüm-Namen.',
+  sol:[{s:[FLAG(),S('va','setze [Welt-X] auf (0)'),N(S('va','setze [Erstes Bild] auf (1)')),N(S('va','setze [Bild] auf (0)')),S('lo','gehe zu [hinterster] Ebene'),C('ct','wiederhole fortlaufend',[S('va','ändere [Welt-X] um (va|Tempo)'),C('ct','falls <op|(va|Welt-X) &lt; (-480)>, dann',[S('va','ändere [Welt-X] um (480)'),N(S('va','ändere [Bild] um (1)'))]),C('ct','falls <op|(va|Welt-X) &gt; (0)>, dann',[S('va','ändere [Welt-X] um (-480)'),N(S('va','ändere [Bild] um (-1)'))]),S('mo','gehe zu x: (va|Welt-X) y: (0)'),N(S('lo','wechsle zu Kostüm (op|(va|Erstes Bild) + (op|(va|Bild) mod (6)))'))])],cap:'Boden A'}],
+  why:'<b>mod 6</b> zählt im Kreis: 0, 1, 2, 3, 4, 5 und wieder 0. Dazu kommt Erstes Bild, also 1. So entstehen die Kostüm-Nummern 1 bis 6.'},
+ {t:'Boden B wechselt mit',do:'Boden B zeigt immer <b>ein Bild weiter</b> als Boden A.',
+  pal:[S('lo','wechsle zu Kostüm (op|(va|Erstes Bild) + (op|(op|(va|Bild) + (1)) mod (6)))')],
+  pic:stage({sky:'weide_04_windmuehle',sp:[PFS('laufen_05')],mon:[['Bild','3']],cap:'Vorschau: Farm, Steine, Wildwest, Windmühle, Teich, Städtchen, dann wieder Farm.'}),
+  test:'Lange nach rechts laufen. Kommt immer ein neuer Boden? Lauf auch zurück!',tip:'Der Block kommt bei Boden B ans Ende der Schleife. Boden B ändert Bild nicht, er liest es nur.',
+  sol:[{s:[FLAG(),S('lo','gehe zu [hinterster] Ebene'),C('ct','wiederhole fortlaufend',[S('mo','gehe zu x: (op|(va|Welt-X) + (480)) y: (0)'),N(S('lo','wechsle zu Kostüm (op|(va|Erstes Bild) + (op|(op|(va|Bild) + (1)) mod (6)))'))])],cap:'Boden B'}],
+  why:'Boden A springt genau dorthin, wo Boden B war, und zeigt jetzt dasselbe Bild. Darum merkst du den Sprung nicht. Boden B zeigt rechts schon das nächste.'}
  ],
  quiz:[
  {q:'Pfeil rechts. Warum ist Tempo <b>−6</b>?',o:['Die Welt muss nach links rutschen.','Das ist ein Fehler.'],a:0,e:'Wie beim Blick aus dem Zugfenster.'},
- {q:'Warum <b>+ 480</b> bei Boden B?',o:['Die Bühne ist 480 breit.','Das ist eine Glückszahl.'],a:0,e:'So steht B genau neben A.'}
+ {q:'Warum <b>+ 480</b> bei Boden B?',o:['Die Bühne ist 480 breit.','Das ist eine Glückszahl.'],a:0,e:'So steht B genau neben A.'},
+ {neu:1,q:'Bild ist 5 und zählt um 1 weiter. Was ist <b>6 mod 6</b>?',o:['6','0','12'],a:1,e:'mod 6 zählt im Kreis. Nach 5 kommt wieder 0, also wieder die Farm.'},
+ {neu:1,q:'Warum rechnet Boden B mit <b>Bild + 1</b>?',o:['Damit er schneller läuft.','Damit er schon das nächste Bild zeigt.'],a:1,e:'Boden B steht rechts von A. Dort kommt der nächste Boden ins Bild.'}
  ],
  extra:[
- {lv:'leicht',t:'Anderer Boden',d:'Im Boden stecken 12 Böden. Klicke bei Boden A auf <b>Kostüme</b> und wähle einen anderen. Bei Boden B dasselbe Bild.',dl:[['mehr_boeden_weide.zip','Einzelbilder (ZIP)',1]]},
+ {lv:'leicht',t:'Andere Reihenfolge',d:'Welcher Boden soll wann kommen? Ziehe die Kostüme 2 bis 6 in eine andere Reihenfolge. Bei Boden B genauso wie bei Boden A.',dl:[['mehr_boeden_weide.zip','Einzelbilder (ZIP)',1]]},
  {lv:'mittel',t:'Hügel dahinter',d:'Hügel A und B wie die Böden bauen, aber mit <b>Tempo / 2</b>. Hügel sind weiter weg und laufen langsamer.',dl:[['huegel.sprite3','huegel.sprite3'],['huegel_und_wolken.zip','Einzelbilder (ZIP)',1]]},
  {lv:'leicht',t:'Wolke und Sonne',d:'Eine Wolke zieht ganz langsam nach links: ändere x um −0.3. Die Sonne bleibt stehen.',dl:[['wolke.sprite3','wolke.sprite3'],['sonne.sprite3','sonne.sprite3']]}
  ]},
@@ -802,11 +820,11 @@ const MS=[
   pal:[S('ct','warte bis <op|(va|Punkte) &gt; (49)>'),S('va','setze [Level] auf (2)'),S('ev','sende [Level 2] an alle')],
   test:'Zum Testen 49 kurz auf 5 setzen.',tip:'Gleiches Muster wie Game Over.',
   sol:[{s:[N(FLAG()),N(S('va','setze [Level] auf (1)')),N(S('ct','warte bis <op|(va|Punkte) &gt; (49)>')),N(S('va','setze [Level] auf (2)')),N(S('ev','sende [Level 2] an alle'))],cap:'Bühne'}],why:'Die Nachricht ist der Startschuss für Level 2.'},
- {t:'Neue Welt',dl:[['himmel_fantasie.png','himmel_fantasie.png']],do:'Lade <b>himmel_fantasie.png</b> in die Bühne. Boden A und B haben <b>boden_fantasie</b> schon als Kostüm. Bei Level 2 wechseln alle.',
-  pal:[H('ev','Wenn ich [Level 2] empfange'),S('lo','wechsle zu Bühnenbild [himmel_fantasie]'),S('lo','wechsle zu Kostüm [boden_fantasie]')],
+ {t:'Neue Welt',dl:[['himmel_fantasie.png','himmel_fantasie.png']],do:'Lade <b>himmel_fantasie.png</b> in die Bühne. Boden A und B haben <b>boden_fantasie</b> schon als Kostüm. Bei Level 2 wechseln alle. Bei Boden A kommt noch dazu: <b>Erstes Bild</b> auf 7, <b>Bild</b> auf 0.',
+  pal:[H('ev','Wenn ich [Level 2] empfange'),S('lo','wechsle zu Bühnenbild [himmel_fantasie]'),S('lo','wechsle zu Kostüm [boden_fantasie]'),S('va','setze [Erstes Bild] auf (7)'),S('va','setze [Bild] auf (0)')],
   pic:stage({sky:'fant_himmel',layers:['fant_vorne'],sp:[PFS('laufen_02')]}),
-  test:'Level 2: Ist alles neu? Nach der Flagge wieder Weide?',tip:'Beim Start wieder himmel_weide und boden_weide anziehen!',
-  sol:[{s:[N(H('ev','Wenn ich [Level 2] empfange')),N(S('lo','wechsle zu Bühnenbild [himmel_fantasie]'))],cap:'Bühne'},{s:[N(H('ev','Wenn ich [Level 2] empfange')),N(S('lo','wechsle zu Kostüm [boden_fantasie]'))],cap:'Boden A und B'}],
+  test:'Level 2: Ist alles neu? Nach der Flagge wieder Weide?',tip:'Beim Start wieder himmel_weide und boden_weide anziehen! Die Fantasie-Böden sind Kostüm 7 bis 12, darum die 7.',
+  sol:[{s:[N(H('ev','Wenn ich [Level 2] empfange')),N(S('lo','wechsle zu Bühnenbild [himmel_fantasie]'))],cap:'Bühne'},{s:[N(H('ev','Wenn ich [Level 2] empfange')),N(S('lo','wechsle zu Kostüm [boden_fantasie]')),N(S('va','setze [Erstes Bild] auf (7)')),N(S('va','setze [Bild] auf (0)'))],cap:'Boden A'},{s:[N(H('ev','Wenn ich [Level 2] empfange')),N(S('lo','wechsle zu Kostüm [boden_fantasie]'))],cap:'Boden B'}],
   why:'Jede Figur entscheidet selbst, was sie bei der Nachricht tut.'},
  {t:'Schneller',do:'Bei Level 2 läuft die Welt schneller: Tempo −9 statt −6.',
   pal:[H('ev','Wenn ich [Level 2] empfange'),S('va','setze [Schritt] auf (9)'),S('va','setze [Tempo] auf (op|(0) - (va|Schritt))')],
@@ -845,6 +863,9 @@ const FAQ=[
 {g:'Meilenstein 2',p:'Die Welt rast viel zu schnell.',c:['Nur Boden A darf Welt-X ändern. Lösche bei Boden B die Blöcke mit ändere Welt-X.']},
 {g:'Meilenstein 2',p:'Das Pferd ist hinter dem Boden verschwunden.',c:['Beide Böden brauchen gehe zu hinterster Ebene.','Oder: Gib dem Pferd im Startskript gehe zu vorderster Ebene.']},
 {g:'Meilenstein 2',p:'Am Bühnenrand flackert manchmal ein schmaler Streifen.',c:['Scratch lässt Figuren nie ganz aus der Bühne heraus. Ein kleines Stück bleibt immer sichtbar.','Profi-Lösung für Boden B in der Schleife: falls Welt-X > −15, dann verstecke dich, sonst zeige dich.','Für Boden A: falls Welt-X < −465, dann verstecke dich, sonst zeige dich.']},
+{g:'Meilenstein 2',p:'Es kommt immer derselbe Boden.',c:['Steht bei Boden A in beiden falls-Blöcken ändere Bild um?','Haben beide Böden am Ende der Schleife den Block wechsle zu Kostüm mit Erstes Bild und mod 6?','Sind die grünen Blöcke wirklich im Kostüm-Feld eingerastet?']},
+{g:'Meilenstein 2',p:'Zwischen den Weide-Böden taucht ein Fantasie-Boden auf.',c:['Prüfe die Kostüme bei Boden A und bei Boden B: 1 bis 6 Weide, 7 bis 12 Fantasie.','Steht boden_fantasie auf Platz 2? Ziehe es auf Platz 7.','Steht hinter mod wirklich 6?']},
+{g:'Meilenstein 2',p:'Beim Zurückspringen wechselt der Boden plötzlich das Bild.',c:['Zeigt Boden B wirklich Bild + 1 und Boden A nur Bild?','Haben beide Böden die gleiche Kostüm-Reihenfolge?','Darf nur Boden A Bild ändern? Lösche ändere Bild bei Boden B.']},
 {g:'Meilenstein 3',p:'Die Punkte zählen nicht richtig.',c:['Verwechselt? setze … auf macht die Zahl genau so. ändere … um zählt dazu.','Bekommt nur die Bühne Punkte für die Strecke? Nicht zusätzlich das Pferd?']},
 {g:'Meilenstein 3',p:'Der Highscore ist immer 0 oder wird gelöscht.',c:['Steht irgendwo setze Highscore auf 0 im Startskript? Löschen!','Steht die Highscore-Prüfung vor stoppe alles?','Steht dort Punkte > Highscore (und nicht andersherum)?']},
 {g:'Meilenstein 3',p:'Game Over kommt nicht.',c:['Gibt es das Wächter-Skript auf der Bühne (warte bis Leben < 1)?','Heißt die Nachricht beim Senden und Empfangen genau gleich?']},
@@ -854,8 +875,8 @@ const FAQ=[
 {g:'Meilenstein 4',p:'Das Spiel wird immer langsamer.',c:['Klone werden nicht gelöscht. Prüfe jeden Weg durch das Klon-Skript: Endet er mit lösche diesen Klon?']},
 {g:'Meilenstein 4',p:'Ein Dynamit zieht mehrere Leben ab.',c:['Steht lösche diesen Klon am Ende des falls-wird-Pferd-berührt-Blocks?','Hast du die Testtaste L noch und drückst sie aus Versehen?']},
 {g:'Meilenstein 4',p:'Das Pferd kommt nicht über das Dynamit.',c:['Mach das Dynamit kleiner (setze Größe) oder den Sprung höher (z. B. 12 mal 12 hoch und 12 mal −12 runter).']},
-{g:'Meilenstein 5',p:'Das Spiel startet in Level 2.',c:['Jedes Startskript muss das Level-1-Aussehen wieder herstellen: Bühnenbild, Boden-Kostüme, setze Level auf 1, setze Schritt auf 6.']},
-{g:'Meilenstein 5',p:'Beim Levelwechsel ändert sich nur ein Boden.',c:['Boden A und Boden B brauchen beide das Skript Wenn ich Level 2 empfange.','Heißen die Kostüme in beiden Böden genau gleich?']}
+{g:'Meilenstein 5',p:'Das Spiel startet in Level 2.',c:['Jedes Startskript muss das Level-1-Aussehen wieder herstellen: Bühnenbild, Boden-Kostüme, setze Erstes Bild auf 1, setze Bild auf 0, setze Level auf 1, setze Schritt auf 6.']},
+{g:'Meilenstein 5',p:'Beim Levelwechsel ändert sich nur ein Boden oder gar keiner.',c:['Setzt Boden A bei Level 2 auch Erstes Bild auf 7 und Bild auf 0?','Boden A und Boden B brauchen beide das Skript Wenn ich Level 2 empfange.','Heißen die Kostüme in beiden Böden genau gleich?']}
 ];
 
 /* ---------- State ---------- */
@@ -972,8 +993,8 @@ function readCode(raw){const c=raw.match(/JR1-[A-Za-z0-9_-]+/),j=raw.replace(/\s
  const o=(c&&dec(c[0]))||(j&&dec(j[0]));if(!o||!Array.isArray(o.d))return null;
  const x={name:String(o.n).slice(0,60),kurs:String(o.k||'').slice(0,60),done:{},quiz:{},stuck:null,lost:false};
  MS.forEach((m,mi)=>{m.steps.forEach((_,i)=>{const id=m.id+'-'+i;if(o.d[mi]&(1<<i))x.done[id]=true;else if(o.s===id)x.stuck=id});
-  const n=(o.q||[])[mi]||0,all=n>=m.quiz.length;
-  m.quiz.forEach((Q,i)=>{if(o.r?o.r[mi]&(1<<i):all)x.quiz[m.id+'-'+i]=Q.a});
+  const n=(o.q||[])[mi]||0,all=n>=m.quiz.filter(Q=>!Q.neu).length;
+  m.quiz.forEach((Q,i)=>{if(o.r?o.r[mi]&(1<<i):all&&!Q.neu)x.quiz[m.id+'-'+i]=Q.a});
   if(!o.r&&n&&!all)x.lost=true});
  return x}
 const filled=v=>Array.isArray(v)?v.length>0:v&&typeof v==='object'?Object.values(v).some(filled):!!v;
